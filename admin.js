@@ -1,0 +1,69 @@
+(() => {
+  const cfg=window.SASS_CONFIG||{},ready=!!(cfg.supabaseUrl&&cfg.supabaseAnonKey&&window.supabase),client=ready?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey):null;
+  const $=id=>document.getElementById(id),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  let members=[],posts=[];
+  function state(msg){$("adminAccessState").textContent=msg;$("adminAccessState").hidden=false;$("adminApp").hidden=true}
+  function go(view){document.querySelectorAll(".app-view").forEach(x=>x.classList.toggle("active",x.id==="view-"+view));document.querySelectorAll(".side-link").forEach(x=>x.classList.toggle("active",x.dataset.view===view));}
+  document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.view)));
+  document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+  $("signOutBtn").onclick=async()=>{if(client)await client.auth.signOut();location.href="portal.html"};
+  const date=v=>v?new Date(v).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}):"";
+  async function init(){
+    if(!ready){state("Connect Supabase and run the database setup before using organiser tools.");return}
+    const {data:{session}}=await client.auth.getSession();if(!session){location.href="portal.html";return}
+    const {data:isAdmin,error}=await client.rpc("is_reunion_admin");
+    if(error||!isAdmin){state("This account does not have organiser access. Sign in with an approved organiser account.");return}
+    $("adminAccessState").hidden=true;$("adminApp").hidden=false;
+    const {data:profile}=await client.from("alumni_profiles").select("full_name").eq("id",session.user.id).maybeSingle();
+    $("adminGreeting").textContent="Organiser · "+(profile?.full_name||session.user.email);
+    await Promise.all([loadMembers(),loadPosts()]);
+  }
+  async function loadMembers(){
+    const {data,error}=await client.from("alumni_profiles").select("id,full_name,phone,city,occupation,approval_status,created_at").order("created_at",{ascending:false});
+    if(error){$("membersTable").textContent="Unable to load members.";return}
+    members=data||[];const pending=members.filter(x=>x.approval_status==="pending"),approved=members.filter(x=>x.approval_status==="approved");
+    $("pendingCount").textContent=pending.length;$("approvedCount").textContent=approved.length;
+    $("recentRequests").innerHTML=table(pending.slice(0,5),false);
+    renderMembers();
+  }
+  function table(rows,actions=true){
+    if(!rows.length)return '<div class="empty-state">No membership records in this view.</div>';
+    return `<table class="data-table"><thead><tr><th>Name</th><th>Phone</th><th>Joined</th><th>Status</th>${actions?'<th>Action</th>':""}</tr></thead><tbody>${rows.map(x=>`<tr><td><b>${esc(x.full_name)}</b><br><span class="muted">${esc([x.occupation,x.city].filter(Boolean).join(" · "))}</span></td><td>${esc(x.phone)}</td><td>${date(x.created_at)}</td><td><span class="status-pill ${esc(x.approval_status)}">${esc(x.approval_status)}</span></td>${actions?`<td><div class="action-row">${x.approval_status!=="approved"?`<button class="mini-btn" data-member="${x.id}" data-status="approved">Approve</button>`:""}${x.approval_status!=="rejected"?`<button class="mini-btn reject" data-member="${x.id}" data-status="rejected">Reject</button>`:""}</div></td>`:""}</tr>`).join("")}</tbody></table>`;
+  }
+  function renderMembers(){
+    const q=$("memberSearch").value.toLowerCase().trim(),filter=$("memberFilter").value;
+    const rows=members.filter(x=>(filter==="all"||x.approval_status===filter)&&[x.full_name,x.phone,x.city,x.occupation].join(" ").toLowerCase().includes(q));
+    $("membersTable").innerHTML=table(rows,true);
+    $("membersTable").querySelectorAll("[data-member]").forEach(b=>b.onclick=()=>updateMember(b.dataset.member,b.dataset.status));
+  }
+  $("memberSearch").addEventListener("input",renderMembers);$("memberFilter").addEventListener("change",renderMembers);
+  async function updateMember(id,status){
+    const action=status==="approved"?"approve this classmate":"reject this request";
+    if(!confirm("Are you sure you want to "+action+"?"))return;
+    const {error}=await client.from("alumni_profiles").update({approval_status:status}).eq("id",id);
+    if(error){alert("Could not update membership. Check your database permissions.");return}
+    await loadMembers();
+  }
+  async function loadPosts(){
+    const {data,error}=await client.from("memories").select("id,title,body,status,created_at,author:alumni_profiles(full_name)").order("created_at",{ascending:false});
+    if(error){$("moderationList").textContent="Unable to load memories.";return}
+    posts=data||[];$("pendingMemoryCount").textContent=posts.filter(x=>x.status==="pending").length;renderPosts();
+  }
+  function renderPosts(){
+    const f=$("memoryFilter").value,rows=posts.filter(x=>f==="all"||x.status===f);
+    $("moderationList").innerHTML=rows.length?rows.map(x=>`<article class="moderation-card"><div class="feed-meta">${esc(x.author?.full_name||"Alumni member")} · ${date(x.created_at)} · <span class="status-pill ${esc(x.status)}">${esc(x.status)}</span></div><h3>${esc(x.title)}</h3><p>${esc(x.body)}</p><div class="action-row">${x.status!=="approved"?`<button class="mini-btn" data-post="${x.id}" data-status="approved">Publish</button>`:""}${x.status!=="rejected"?`<button class="mini-btn reject" data-post="${x.id}" data-status="rejected">Reject</button>`:""}</div></article>`).join(""):'<div class="empty-state">No memories in this category.</div>';
+    $("moderationList").querySelectorAll("[data-post]").forEach(b=>b.onclick=()=>updatePost(b.dataset.post,b.dataset.status));
+  }
+  $("memoryFilter").addEventListener("change",renderPosts);
+  async function updatePost(id,status){
+    const {error}=await client.from("memories").update({status}).eq("id",id);
+    if(error){alert("Could not update memory status. Check database permissions.");return}await loadPosts();
+  }
+  $("announcementForm").addEventListener("submit",async e=>{
+    e.preventDefault();const f=e.currentTarget,b=f.querySelector("button"),v=Object.fromEntries(new FormData(f).entries());b.disabled=true;b.textContent="Publishing…";
+    const {error}=await client.from("announcements").insert({title:v.title.trim(),body:v.body.trim(),category:v.category});
+    $("announcementFeedback").textContent=error?"Announcement could not be published. Please check the database setup.":"Announcement published for approved alumni.";
+    if(!error)f.reset();b.disabled=false;b.textContent="Publish announcement ↗";
+  });
+  init();
+})();
