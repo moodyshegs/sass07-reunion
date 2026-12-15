@@ -303,9 +303,7 @@
 
     if (error) {
       console.error(error);
-      alert("Could not delete this record. Please check database permissions or related records.");
-      return;
-    }
+      alert("Delete failed: " + error.message);
 
     alert("Rejected membership record deleted successfully.");
 
