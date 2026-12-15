@@ -407,19 +407,19 @@
   }
 
   // AUTOMATIC ATTENDEE LIST
+  // AUTOMATIC APPROVED ALUMNI ROLL CALL
 
   async function getRsvps() {
-    if (!db) return getLocal();
+    if (!db) return [];
 
     const { data, error } = await db
-      .from("rsvp_roll_call")
-      .select("id,name,attendance,created_at")
-      .order("created_at", { ascending: false })
-      .limit(100);
+      .from("alumni_roll_call")
+      .select("id,name,created_at")
+      .order("created_at", { ascending: false });
 
     if (error) {
-      console.warn(error);
-      return getLocal();
+      console.warn("Could not load alumni roll call:", error);
+      return [];
     }
 
     return data || [];
@@ -428,17 +428,17 @@
   async function renderAttendees() {
     const rows = await getRsvps();
 
-    const yes = rows.filter(r => r.attendance === "Yes");
+    $("attendeeCount").textContent = rows.length;
 
-    $("attendeeCount").textContent = yes.length;
-
-    $("attendeeList").innerHTML = yes.length
-      ? yes.map(r =>
+    $("attendeeList").innerHTML = rows.length
+      ? rows.map(r =>
           `<span class="attendee-chip">${escapeHtml(r.name)}</span>`
         ).join("")
-      : '<p class="empty-state">The roll call is waiting for its first names. Be the first to RSVP!</p>';
+      : '<p class="empty-state">No approved alumni have joined the roll call yet.</p>';
   }
 
+  // Refresh the roll call automatically every 30 seconds.
+  setInterval(renderAttendees, 30000);
   // RSVP FORM
 
   $("rsvpForm").addEventListener("submit", async e => {
