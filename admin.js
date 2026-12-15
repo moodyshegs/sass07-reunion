@@ -729,3 +729,90 @@
     }).join("");
 
     container
+    
+    .querySelectorAll("[data-gallery]").forEach(button => {
+      button.onclick = () =>
+        manageGalleryItem(button.dataset.gallery, button.dataset.action);
+    });
+  }
+
+  $("galleryFilter").addEventListener("change", renderHomepageGallery);
+
+  async function manageGalleryItem(id, action) {
+    const item = galleryItems.find(x => x.id === id);
+    if (!item) return;
+
+    if (action === "delete") {
+      if (!confirm("Permanently delete this gallery item and its uploaded file?")) return;
+
+      const { error: storageError } = await client.storage
+        .from("reunion-gallery")
+        .remove([item.file_path]);
+
+      if (storageError) {
+        console.error(storageError);
+        alert("Could not delete the uploaded file.");
+        return;
+      }
+
+      const { error: rowError } = await client
+        .from("homepage_gallery")
+        .delete()
+        .eq("id", id);
+
+      if (rowError) {
+        console.error(rowError);
+        alert("File deleted, but database record could not be removed.");
+        return;
+      }
+    } else {
+      const newStatus = action === "hide" ? "hidden" : "published";
+
+      const { error } = await client
+        .from("homepage_gallery")
+        .update({ status: newStatus })
+        .eq("id", id);
+
+      if (error) {
+        console.error(error);
+        alert("Could not update gallery item.");
+        return;
+      }
+    }
+
+    await loadHomepageGallery();
+  }
+
+  // ANNOUNCEMENTS
+
+  $("announcementForm").addEventListener("submit", async e => {
+    e.preventDefault();
+
+    const f = e.currentTarget;
+    const b = f.querySelector("button");
+    const v = Object.fromEntries(new FormData(f).entries());
+
+    b.disabled = true;
+    b.textContent = "Publishing…";
+
+    const { error } = await client
+      .from("announcements")
+      .insert({
+        title: v.title.trim(),
+        body: v.body.trim(),
+        category: v.category
+      });
+
+    $("announcementFeedback").textContent = error
+      ? "Announcement could not be published. Please check the database setup."
+      : "Announcement published for approved alumni.";
+
+    if (!error) f.reset();
+
+    b.disabled = false;
+    b.textContent = "Publish announcement ↗";
+  });
+
+  init();
+})();
+
