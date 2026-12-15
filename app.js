@@ -52,9 +52,13 @@
 
     style.textContent = `
       .gallery-slide .gallery-media {
-        cursor: zoom-in;
-      }
+  cursor: zoom-in;
+  z-index: 2 !important;
+}
 
+.gallery-slide:after {
+  pointer-events: none;
+}
       .gallery-lightbox {
         position: fixed;
         inset: 0;
@@ -156,12 +160,12 @@
   // FULL-SCREEN GALLERY VIEWER
 
   function setupGalleryViewer() {
-    addViewerStyles();
+  addViewerStyles();
 
-    if ($("galleryViewer")) return;
+  let viewer = $("galleryViewer");
 
-    const viewer = document.createElement("div");
-
+  if (!viewer) {
+    viewer = document.createElement("div");
     viewer.id = "galleryViewer";
     viewer.className = "gallery-lightbox";
 
@@ -172,7 +176,6 @@
 
       <div class="gallery-viewer-content">
         <div id="galleryViewerMedia"></div>
-
         <div class="gallery-viewer-caption">
           <b id="galleryViewerTitle"></b>
           <small id="galleryViewerDescription"></small>
@@ -185,7 +188,6 @@
     function closeViewer() {
       viewer.classList.remove("open");
       document.body.style.overflow = "";
-
       $("galleryViewerMedia").innerHTML = "";
     }
 
@@ -199,44 +201,44 @@
     document.addEventListener("keydown", event => {
       if (event.key === "Escape") closeViewer();
     });
+  }
 
-    const track = $("carouselTrack");
+  const track = $("carouselTrack");
 
-    if (track.dataset.viewerReady === "true") return;
+  if (track.dataset.viewerReady === "true") return;
+  track.dataset.viewerReady = "true";
 
-    track.dataset.viewerReady = "true";
+  track.addEventListener("click", event => {
+    const card = event.target.closest(".gallery-slide");
+    if (!card) return;
 
-    track.addEventListener("click", event => {
-      const original = event.target.closest(".gallery-media");
+    const original = card.querySelector(".gallery-media");
+    if (!original) return;
 
-      if (!original) return;
+    const media = original.cloneNode(false);
 
-      const media = original.cloneNode(false);
+    media.removeAttribute("loading");
+    media.removeAttribute("style");
 
-      media.removeAttribute("loading");
-      media.removeAttribute("style");
+    if (media.tagName === "VIDEO") {
+      media.controls = true;
+      media.autoplay = false;
+      media.playsInline = true;
+    }
 
-      if (media.tagName === "VIDEO") {
-        media.controls = true;
-        media.autoplay = false;
-        media.playsInline = true;
-      }
+    const mediaBox = $("galleryViewerMedia");
+    mediaBox.innerHTML = "";
+    mediaBox.appendChild(media);
 
-      $("galleryViewerMedia").innerHTML = "";
-      $("galleryViewerMedia").appendChild(media);
+    $("galleryViewerTitle").textContent =
+      card.querySelector("b")?.textContent || "SASS 07 Memories";
 
-      const card = original.closest(".gallery-slide");
+    $("galleryViewerDescription").textContent =
+      card.querySelector("small")?.textContent || "";
 
-      $("galleryViewerTitle").textContent =
-        card?.querySelector("b")?.textContent ||
-        "SASS 07 Memories";
-
-      $("galleryViewerDescription").textContent =
-        card?.querySelector("small")?.textContent || "";
-
-      viewer.classList.add("open");
-      document.body.style.overflow = "hidden";
-    });
+    viewer.classList.add("open");
+    document.body.style.overflow = "hidden";
+  });
   }
 
   // HOMEPAGE GALLERY
