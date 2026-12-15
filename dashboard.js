@@ -102,15 +102,24 @@
     $("memberGreeting").textContent =
       "Hello, " + p.full_name.split(" ")[0];
 
-    // Load the member's saved school arm.
+    // Load saved school arm.
     $("profileArm").value = p.school_arm || "";
-    $("armForm").hidden = !!p.school_arm;
+    $("armPanel").hidden = !!p.school_arm;
 
-    // Load the member's saved profile details.
+    // Load saved personal information.
     $("profilePhone").value = p.phone || "";
     $("profileCity").value = p.city || "";
     $("profileOccupation").value = p.occupation || "";
     $("profileBio").value = p.bio || "";
+
+    // Phone is normally collected during registration.
+    // City, occupation or bio indicate a completed profile.
+    const hasProfileDetails = !!(
+      p.city || p.occupation || p.bio
+    );
+
+    $("profilePanel").hidden = hasProfileDetails;
+    $("editProfileBtn").hidden = !hasProfileDetails;
 
     const { data: isAdmin } = await client.rpc("is_reunion_admin");
 
@@ -127,8 +136,7 @@
   $("armForm").addEventListener("submit", async e => {
     e.preventDefault();
 
-    const form = e.currentTarget;
-    const button = form.querySelector("button");
+    const button = e.currentTarget.querySelector("button");
     const arm = $("profileArm").value;
 
     if (!arm) {
@@ -152,7 +160,7 @@
         "Your school arm has been updated successfully.";
 
       profile.school_arm = arm;
-      $("armForm").hidden = true;
+      $("armPanel").hidden = true;
 
       const me = classmates.find(x => x.id === currentUser.id);
       if (me) me.school_arm = arm;
@@ -164,12 +172,11 @@
     button.textContent = "Save school arm";
   });
 
-  // Update the member's personal profile details.
+  // Update the member's personal profile.
   $("profileForm").addEventListener("submit", async e => {
     e.preventDefault();
 
-    const form = e.currentTarget;
-    const button = form.querySelector("button");
+    const button = e.currentTarget.querySelector("button");
 
     const updates = {
       phone: $("profilePhone").value.trim(),
@@ -198,11 +205,20 @@
       $("profileFeedback").textContent =
         "Your profile has been updated successfully.";
 
+      $("profilePanel").hidden = true;
+      $("editProfileBtn").hidden = false;
+
       renderDirectory();
     }
 
     button.disabled = false;
     button.textContent = "Save profile changes";
+  });
+
+  // Allow members to reopen their profile form.
+  $("editProfileBtn").addEventListener("click", () => {
+    $("profilePanel").hidden = false;
+    $("editProfileBtn").hidden = true;
   });
 
   async function loadDirectory() {
