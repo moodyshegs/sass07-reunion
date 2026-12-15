@@ -6,7 +6,16 @@ body{background:#f5f3ee;min-height:100vh}.portal-head{background:#111318;color:w
 <main class="portal-wrap"><section class="portal-story"><div><span class="eyebrow"><span class="dot"></span> THE CLASS OF 2007</span><h1>One school.<br><span>One family.</span></h1><p>Reconnect with classmates and stay part of the SASS 07 community. Create your profile to request access.</p></div><div class="portal-pills"><span>✦ Reconnect</span><span>✦ Share memories</span><span>✦ Stay in touch</span></div></section>
 <section class="auth-card"><span class="section-tag">SASS 07 ALUMNI PORTAL</span><h2 style="font:800 29px Outfit;margin:12px 0 4px">Welcome back.</h2><p class="auth-note">Register for access or sign in to check your membership status.</p>
 <div class="auth-tabs"><button id="showSignup" class="active" type="button">Create account</button><button id="showLogin" type="button">Sign in</button></div>
-<form id="signupForm" class="auth-form"><label>Full name<input name="full_name" required maxlength="100" placeholder="Your name"></label><label>Phone / WhatsApp<input name="phone" required type="tel" placeholder="+234..."></label><label>Email address<input name="email" required type="email" placeholder="you@example.com"></label><label>Create password<input name="password" required type="password" minlength="8" placeholder="At least 8 characters"></label><button class="btn btn-primary" type="submit">Request membership ↗</button></form>
+<form id="signupForm" class="auth-form"><label>Full name<input name="full_name" required maxlength="100" placeholder="Your name"></label><label>Phone / WhatsApp<input name="phone" required type="tel" placeholder="+234..."></label><label>School Arm
+<select name="school_arm" required>
+  <option value="">Select your arm</option>
+  <option value="A">Arm A</option>
+  <option value="B">Arm B</option>
+  <option value="C">Arm C</option>
+  <option value="D">Arm D</option>
+  <option value="E">Arm E</option>
+</select>
+</label><label>Email address<input name="email" required type="email" placeholder="you@example.com"></label><label>Create password<input name="password" required type="password" minlength="8" placeholder="At least 8 characters"></label><button class="btn btn-primary" type="submit">Request membership ↗</button></form>
 <form id="loginForm" class="auth-form" hidden><label>Email address<input name="email" required type="email" placeholder="you@example.com"></label><label>Password<input name="password" required type="password" placeholder="Your password"></label><button class="btn btn-primary" type="submit">Sign in ↗</button></form>
 <div id="authStatus" class="auth-status" role="status"></div><a class="back-home" href="index.html">Return to the reunion homepage</a></section></main><footer class="portal-foot">SASS 07 Set Reunion · Celebrate · Reconnect · Vibe</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script>
