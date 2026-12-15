@@ -226,9 +226,9 @@
 
     const rows = members.filter(x => {
       const matchesFilter =
-        filter === "all"
-          ? x.approval_status !== "rejected"
-          : x.approval_status === filter;
+  filter === "all"
+    ? true
+    : x.approval_status === filter;
 
       const searchable = [
         x.full_name,
