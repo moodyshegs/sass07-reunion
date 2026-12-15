@@ -304,7 +304,7 @@
     if (error) {
       console.error(error);
       alert("Delete failed: " + error.message);
-
+    }
     alert("Rejected membership record deleted successfully.");
 
     await loadMembers();
