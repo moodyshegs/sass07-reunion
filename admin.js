@@ -17,7 +17,7 @@
     "'": "&#39;"
   }[c]));
 
-  let members = [], posts = [], memberMedia = [];
+  let members = [], posts = [], memberMedia = [], galleryItems = [];
 
   function state(msg) {
     $("adminAccessState").textContent = msg;
@@ -35,6 +35,7 @@
     );
 
     if (view === "media") loadMemberMedia();
+    if (view === "gallery") loadHomepageGallery();
   }
 
   document.querySelectorAll("[data-view]").forEach(b =>
@@ -515,35 +516,216 @@
     await loadMemberMedia();
   }
 
-  // ANNOUNCEMENTS
+  // HOMEPAGE GALLERY UPLOAD
 
-  $("announcementForm").addEventListener("submit", async e => {
+  const galleryForm = $("galleryUploadForm");
+
+  galleryForm.addEventListener("submit", async e => {
     e.preventDefault();
 
-    const f = e.currentTarget;
-    const b = f.querySelector("button");
-    const v = Object.fromEntries(new FormData(f).entries());
+    const file = $("galleryFile").files[0];
+    const title = $("galleryTitle").value.trim();
+    const caption = $("galleryCaption").value.trim();
+    const feedback = $("galleryFeedback");
+    const button = galleryForm.querySelector('button[type="submit"]');
 
-    b.disabled = true;
-    b.textContent = "Publishing…";
+    if (!file) {
+      feedback.textContent = "Please choose a picture or video.";
+      return;
+    }
 
-    const { error } = await client
-      .from("announcements")
-      .insert({
-        title: v.title.trim(),
-        body: v.body.trim(),
-        category: v.category
-      });
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/gif",
+      "video/mp4",
+      "video/webm",
+      "video/quicktime"
+    ];
 
-    $("announcementFeedback").textContent = error
-      ? "Announcement could not be published. Please check the database setup."
-      : "Announcement published for approved alumni.";
+    if (!allowedTypes.includes(file.type)) {
+      feedback.textContent = "This file type is not supported.";
+      return;
+    }
 
-    if (!error) f.reset();
+    if (file.size > 50 * 1024 * 1024) {
+      feedback.textContent = "The file is larger than 50 MB. Please choose a smaller file.";
+      return;
+    }
 
-    b.disabled = false;
-    b.textContent = "Publish announcement ↗";
+    if (!title) {
+      feedback.textContent = "Please enter a title.";
+      return;
+    }
+
+    const { data: { session } } = await client.auth.getSession();
+
+    if (!session) {
+      feedback.textContent = "Your session has expired. Please sign in again.";
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Uploading…";
+    feedback.textContent = "Please wait while your file uploads.";
+
+    const originalName = file.name
+      .split(".")
+      .slice(0, -1)
+      .join(".")
+      .replace(/[^a-zA-Z0-9_-]/g, "-")
+      .slice(0, 60) || "gallery";
+
+    const extension = file.name.includes(".")
+      ? file.name.split(".").pop().toLowerCase()
+      : "file";
+
+    const filePath =
+      session.user.id + "/" + Date.now() + "-" +
+      originalName + "." + extension;
+
+    const mediaType = file.type.startsWith("video/")
+      ? "video"
+      : "image";
+
+    try {
+      const { error: uploadError } = await client
+        .storage
+        .from("reunion-gallery")
+        .upload(filePath, file, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType: file.type
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { error: insertError } = await client
+        .from("homepage_gallery")
+        .insert({
+          title,
+          caption,
+          file_path: filePath,
+          media_type: mediaType,
+          status: "published",
+          created_by: session.user.id
+        });
+
+      if (insertError) {
+        await client.storage
+          .from("reunion-gallery")
+          .remove([filePath]);
+
+        throw insertError;
+      }
+
+      feedback.textContent = "Upload successful! Your item has been published to the homepage gallery.";
+      galleryForm.reset();
+
+      await loadHomepageGallery();
+
+    } catch (error) {
+      console.error("Gallery upload error:", error);
+      feedback.textContent =
+        "Upload failed: " + (error.message || "Please try again.");
+    } finally {
+      button.disabled = false;
+      button.textContent = "Upload to homepage gallery ↗";
+    }
   });
 
-  init();
-})();
+  // LOAD AND MANAGE HOMEPAGE GALLERY
+
+  async function loadHomepageGallery() {
+    const container = $("homepageGalleryList");
+
+    container.innerHTML =
+      '<div class="empty-state">Loading gallery items…</div>';
+
+    const { data, error } = await client
+      .from("homepage_gallery")
+      .select("id,title,caption,file_path,media_type,status,created_at")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("Gallery loading error:", error);
+      container.innerHTML =
+        '<div class="empty-state">Unable to load gallery items. Please check your database permissions.</div>';
+      return;
+    }
+
+    galleryItems = data || [];
+    renderHomepageGallery();
+  }
+
+  function renderHomepageGallery() {
+    const filter = $("galleryFilter").value;
+
+    const rows = galleryItems.filter(x =>
+      filter === "all" || x.status === filter
+    );
+
+    const container = $("homepageGalleryList");
+
+    if (!rows.length) {
+      container.innerHTML =
+        '<div class="empty-state">There are no gallery items in this category yet.</div>';
+      return;
+    }
+
+    container.innerHTML = rows.map(x => {
+      const { data } = client.storage
+        .from("reunion-gallery")
+        .getPublicUrl(x.file_path);
+
+      const url = data.publicUrl;
+
+      const preview = x.media_type === "video"
+        ? `
+          <video controls playsinline preload="metadata"
+            style="width:100%;max-height:350px;border-radius:12px;background:#111;">
+            <source src="${esc(url)}">
+            Your browser does not support video playback.
+          </video>
+        `
+        : `
+          <img src="${esc(url)}"
+            alt="${esc(x.title)}"
+            loading="lazy"
+            style="width:100%;max-height:350px;object-fit:contain;border-radius:12px;background:#111;">
+        `;
+
+      return `
+        <article class="moderation-card" style="margin-bottom:20px;">
+
+          <div style="margin-bottom:14px;">
+            ${preview}
+          </div>
+
+          <h3>${esc(x.title)}</h3>
+          <p>${esc(x.caption || "No caption provided.")}</p>
+
+          <div style="margin:12px 0;">
+            <span class="status-pill ${esc(x.status)}">
+              ${esc(x.status)}
+            </span>
+            <span class="muted"> · ${esc(x.media_type)} · ${date(x.created_at)}</span>
+          </div>
+
+          <div class="action-row">
+            ${x.status === "published"
+              ? `<button class="mini-btn reject" data-gallery="${x.id}" data-action="hide">Hide from homepage</button>`
+              : `<button class="mini-btn" data-gallery="${x.id}" data-action="publish">Publish again</button>`
+            }
+
+            <button class="mini-btn reject"
+              data-gallery="${x.id}"
+              data-action="delete">Delete permanently</button>
+          </div>
+
+        </article>
+      `;
+    }).join("");
+
+    container
