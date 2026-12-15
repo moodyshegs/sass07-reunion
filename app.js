@@ -439,73 +439,10 @@
 
   // Refresh the roll call automatically every 30 seconds.
   setInterval(renderAttendees, 30000);
-  // RSVP FORM
+  // HOMEPAGE RSVP FORM REMOVED
+  // All reunion registration now takes place through portal.html.
 
-  $("rsvpForm").addEventListener("submit", async e => {
-    e.preventDefault();
-
-    const form = e.currentTarget;
-    const button = form.querySelector("button[type=submit]");
-
-    const data = Object.fromEntries(
-      new FormData(form).entries()
-    );
-
-    if (data.phone.replace(/\D/g, "").length < 7) {
-      $("rsvpFeedback").textContent =
-        "Please enter a valid phone number.";
-      return;
-    }
-
-    button.disabled = true;
-    button.textContent = "Submitting…";
-
-    try {
-      if (db) {
-        const { error } = await db
-          .from("rsvps")
-          .insert([{
-            name: data.name.trim(),
-            phone: data.phone.trim(),
-            email: data.email.trim() || null,
-            attendance: data.attendance,
-            message: data.message.trim() || null
-          }]);
-
-        if (error) throw error;
-
-      } else {
-        const rows = getLocal();
-
-        rows.unshift({
-          ...data,
-          id: Date.now(),
-          created_at: new Date().toISOString()
-        });
-
-        saveLocal(rows);
-      }
-
-      $("rsvpFeedback").textContent = db
-        ? "Thanks! Your RSVP has been received."
-        : "Thanks! Your RSVP is saved on this device. Connect Supabase to share registrations online.";
-
-      form.reset();
-
-      await renderAttendees();
-
-    } catch (err) {
-      console.error(err);
-
-      $("rsvpFeedback").textContent =
-        "We couldn't submit your RSVP. Please try again or contact an organiser.";
-
-    } finally {
-      button.disabled = false;
-      button.innerHTML =
-        'Submit my RSVP <span>↗</span>';
-    }
-  });
+  // GALLERY NAVIGATION
 
   // GALLERY NAVIGATION
 
