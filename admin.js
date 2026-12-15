@@ -517,123 +517,146 @@
   }
 
   // HOMEPAGE GALLERY UPLOAD
+// HOMEPAGE GALLERY MULTIPLE UPLOAD
 
-  const galleryForm = $("galleryUploadForm");
+const galleryForm = $("galleryUploadForm");
 
-  galleryForm.addEventListener("submit", async e => {
-    e.preventDefault();
+galleryForm.addEventListener("submit", async e => {
+  e.preventDefault();
 
-    const file = $("galleryFile").files[0];
-    const title = $("galleryTitle").value.trim();
-    const caption = $("galleryCaption").value.trim();
-    const feedback = $("galleryFeedback");
-    const button = galleryForm.querySelector('button[type="submit"]');
+  const files = Array.from($("galleryFile").files);
+  const title = $("galleryTitle").value.trim();
+  const caption = $("galleryCaption").value.trim();
+  const feedback = $("galleryFeedback");
+  const button = galleryForm.querySelector('button[type="submit"]');
 
-    if (!file) {
-      feedback.textContent = "Please choose a picture or video.";
-      return;
-    }
+  const allowedTypes = [
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+    "image/gif",
+    "video/mp4",
+    "video/webm",
+    "video/quicktime"
+  ];
 
-    const allowedTypes = [
-      "image/jpeg",
-      "image/png",
-      "image/webp",
-      "image/gif",
-      "video/mp4",
-      "video/webm",
-      "video/quicktime"
-    ];
+  if (!files.length) {
+    feedback.textContent = "Please select at least one picture or video.";
+    return;
+  }
 
-    if (!allowedTypes.includes(file.type)) {
-      feedback.textContent = "This file type is not supported.";
-      return;
-    }
+  if (!title) {
+    feedback.textContent = "Please enter a title.";
+    return;
+  }
 
-    if (file.size > 50 * 1024 * 1024) {
-      feedback.textContent = "The file is larger than 50 MB. Please choose a smaller file.";
-      return;
-    }
+  const invalidFile = files.find(file =>
+    !allowedTypes.includes(file.type) ||
+    file.size > 50 * 1024 * 1024
+  );
 
-    if (!title) {
-      feedback.textContent = "Please enter a title.";
-      return;
-    }
+  if (invalidFile) {
+    feedback.textContent =
+      invalidFile.size > 50 * 1024 * 1024
+        ? invalidFile.name + " is larger than 50 MB."
+        : invalidFile.name + " has an unsupported file type.";
+    return;
+  }
 
-    const { data: { session } } = await client.auth.getSession();
+  const { data: { session } } = await client.auth.getSession();
 
-    if (!session) {
-      feedback.textContent = "Your session has expired. Please sign in again.";
-      return;
-    }
+  if (!session) {
+    feedback.textContent = "Your session has expired. Please sign in again.";
+    return;
+  }
 
-    button.disabled = true;
-    button.textContent = "Uploading…";
-    feedback.textContent = "Please wait while your file uploads.";
+  button.disabled = true;
 
-    const originalName = file.name
-      .split(".")
-      .slice(0, -1)
-      .join(".")
-      .replace(/[^a-zA-Z0-9_-]/g, "-")
-      .slice(0, 60) || "gallery";
+  let successful = 0;
+  let failed = 0;
 
-    const extension = file.name.includes(".")
-      ? file.name.split(".").pop().toLowerCase()
-      : "file";
+  try {
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
 
-    const filePath =
-      session.user.id + "/" + Date.now() + "-" +
-      originalName + "." + extension;
+      button.textContent =
+        "Uploading " + (i + 1) + " of " + files.length + "…";
 
-    const mediaType = file.type.startsWith("video/")
-      ? "video"
-      : "image";
-
-    try {
-      const { error: uploadError } = await client
-        .storage
-        .from("reunion-gallery")
-        .upload(filePath, file, {
-          cacheControl: "3600",
-          upsert: false,
-          contentType: file.type
-        });
-
-      if (uploadError) throw uploadError;
-
-      const { error: insertError } = await client
-        .from("homepage_gallery")
-        .insert({
-          title,
-          caption,
-          file_path: filePath,
-          media_type: mediaType,
-          status: "published",
-          created_by: session.user.id
-        });
-
-      if (insertError) {
-        await client.storage
-          .from("reunion-gallery")
-          .remove([filePath]);
-
-        throw insertError;
-      }
-
-      feedback.textContent = "Upload successful! Your item has been published to the homepage gallery.";
-      galleryForm.reset();
-
-      await loadHomepageGallery();
-
-    } catch (error) {
-      console.error("Gallery upload error:", error);
       feedback.textContent =
-        "Upload failed: " + (error.message || "Please try again.");
-    } finally {
-      button.disabled = false;
-      button.textContent = "Upload to homepage gallery ↗";
+        "Please wait. Uploading " + file.name + "...";
+
+      const originalName = file.name
+        .split(".")
+        .slice(0, -1)
+        .join(".")
+        .replace(/[^a-zA-Z0-9_-]/g, "-")
+        .slice(0, 60) || "gallery";
+
+      const extension = file.name.includes(".")
+        ? file.name.split(".").pop().toLowerCase()
+        : "file";
+
+      const filePath =
+        session.user.id + "/" + Date.now() + "-" + i + "-" +
+        originalName + "." + extension;
+
+      const mediaType = file.type.startsWith("video/")
+        ? "video"
+        : "image";
+
+      try {
+        const { error: uploadError } = await client
+          .storage
+          .from("reunion-gallery")
+          .upload(filePath, file, {
+            cacheControl: "3600",
+            upsert: false,
+            contentType: file.type
+          });
+
+        if (uploadError) throw uploadError;
+
+        const { error: insertError } = await client
+          .from("homepage_gallery")
+          .insert({
+            title,
+            caption,
+            file_path: filePath,
+            media_type: mediaType,
+            status: "published",
+            created_by: session.user.id
+          });
+
+        if (insertError) {
+          await client.storage
+            .from("reunion-gallery")
+            .remove([filePath]);
+
+          throw insertError;
+        }
+
+        successful++;
+
+      } catch (error) {
+        console.error("Failed to upload " + file.name, error);
+        failed++;
+      }
     }
-  });
+
+    feedback.textContent =
+      successful + " file(s) uploaded successfully. " +
+      (failed ? failed + " file(s) failed to upload." : "");
+
+    if (successful > 0) {
+      galleryForm.reset();
+      await loadHomepageGallery();
+    }
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Upload to homepage gallery ↗";
+  }
+});
 
   // LOAD AND MANAGE HOMEPAGE GALLERY
 
