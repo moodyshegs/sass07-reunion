@@ -208,7 +208,51 @@
   if (track.dataset.viewerReady === "true") return;
   track.dataset.viewerReady = "true";
 
+  // MOBILE SWIPE SUPPORT
+
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let suppressClick = false;
+
+  track.addEventListener("touchstart", event => {
+    if (event.touches.length !== 1) return;
+
+    touchStartX = event.touches[0].clientX;
+    touchStartY = event.touches[0].clientY;
+  }, { passive: true });
+
+  track.addEventListener("touchend", event => {
+    if (!event.changedTouches.length) return;
+
+    const touchEndX = event.changedTouches[0].clientX;
+    const touchEndY = event.changedTouches[0].clientY;
+
+    const differenceX = touchEndX - touchStartX;
+    const differenceY = touchEndY - touchStartY;
+
+    if (
+      Math.abs(differenceX) > 50 &&
+      Math.abs(differenceX) > Math.abs(differenceY)
+    ) {
+      suppressClick = true;
+
+      if (differenceX < 0) {
+        showSlide(slide + 1);
+      } else {
+        showSlide(slide - 1);
+      }
+
+      setTimeout(() => {
+        suppressClick = false;
+      }, 500);
+    }
+  }, { passive: true });
+
+  // OPEN FULL-SCREEN VIEWER
+
   track.addEventListener("click", event => {
+    if (suppressClick) return;
+
     const card = event.target.closest(".gallery-slide");
     if (!card) return;
 
