@@ -152,6 +152,7 @@
         "Your school arm has been updated successfully.";
 
       profile.school_arm = arm;
+      $("armForm").hidden = true;
 
       const me = classmates.find(x => x.id === currentUser.id);
       if (me) me.school_arm = arm;
