@@ -104,6 +104,7 @@
 
     // Load the member's saved school arm.
     $("profileArm").value = p.school_arm || "";
+    $("armForm").hidden = !!p.school_arm;
 
     // Load the member's saved profile details.
     $("profilePhone").value = p.phone || "";
