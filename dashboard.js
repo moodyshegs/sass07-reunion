@@ -688,6 +688,10 @@
       ? "We couldn't submit your memory. Please try again."
       : "Your memory has been submitted for organiser review. Thank you for sharing!";
 
-    if (!error) f.reset();
+        if (!error) f.reset();
+  });
 
- load();
+  // Start the dashboard.
+  load();
+
+})();
