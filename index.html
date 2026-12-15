@@ -1,7 +1,9 @@
+
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111318">
   <title>SASS 07 Set Reunion | Celebrate • Reconnect • Vibe</title>
   <meta name="description" content="Reconnect with old classmates at the St. Anthony's Secondary School SASS 07 Set Reunion.">
@@ -10,40 +12,222 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+
 <header class="site-header">
-  <a class="brand" href="#home"><span class="brand-mark">S</span><span><b>SASS 07 SET</b><small>ST. ANTHONY'S SECONDARY SCHOOL</small></span></a>
+  <a class="brand" href="#home">
+    <span class="brand-mark">S</span>
+    <span><b>SASS 07 SET</b><small>ST. ANTHONY'S SECONDARY SCHOOL</small></span>
+  </a>
   <button class="menu-toggle" id="menuToggle" aria-label="Open navigation">☰</button>
-  <nav id="nav"><a href="#about">About</a><a href="#memories">Memories</a><a href="#gallery">Gallery</a><a href="#programme">Programme</a><a href="#attending">Who's coming</a><a href="portal.html">Alumni portal</a><a class="nav-cta" href="#rsvp">I'm attending</a></nav>
+  <nav id="nav">
+    <a href="#about">About</a>
+    <a href="#memories">Memories</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#programme">Programme</a>
+    <a href="#attending">Who's coming</a>
+    <a href="portal.html">Alumni portal</a>
+    <a class="nav-cta" href="portal.html">Join the alumni portal</a>
+  </nav>
 </header>
+
 <main>
+
 <section class="hero" id="home">
-  <div class="hero-shapes"><i class="shape s1"></i><i class="shape s2"></i><i class="shape s3"></i><i class="spark">✦</i></div>
+  <div class="hero-shapes">
+    <i class="shape s1"></i>
+    <i class="shape s2"></i>
+    <i class="shape s3"></i>
+    <i class="spark">✦</i>
+  </div>
+
   <div class="hero-copy">
     <span class="eyebrow"><span class="dot"></span> DECEMBER 27, 2026 · ILORIN</span>
     <h1>OLD FRIENDS.<br><em>NEW MEMORIES.</em></h1>
     <p class="hero-lead">Years apart. One unforgettable connection. It's time to celebrate, reconnect and vibe again!</p>
-    <div class="hero-actions"><a class="btn btn-primary" href="#rsvp">Count me in <span>↗</span></a><a class="text-link" href="#about">Explore the reunion ↓</a></div>
-    <div class="hero-meta"><span>📍 House 13, GRA Ilorin</span><span>🕑 2:00 PM prompt</span></div>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="portal.html">Join the alumni portal <span>↗</span></a>
+      <a class="text-link" href="#about">Explore the reunion ↓</a>
+    </div>
+    <div class="hero-meta">
+      <span>📍 House 13, GRA Ilorin</span>
+      <span>🕑 2:00 PM prompt</span>
+    </div>
   </div>
+
   <div class="hero-art">
-    <div class="photo-frame"><img src="assets/reunion-group.jpg" alt="SASS 07 Set classmates together" onerror="this.style.display='none';this.parentElement.classList.add('photo-placeholder')"><div class="photo-fallback"><span>YOUR CLASS</span><b>YOUR<br>PEOPLE.</b><small>Upload your reunion photos here</small></div><div class="photo-sticker">SASS<br><b>07</b></div></div>
+    <div class="photo-frame">
+      <img src="assets/reunion-group.jpg" alt="SASS 07 Set classmates together" onerror="this.style.display='none';this.parentElement.classList.add('photo-placeholder')">
+      <div class="photo-fallback">
+        <span>YOUR CLASS</span>
+        <b>YOUR<br>PEOPLE.</b>
+        <small>Upload your reunion photos here</small>
+      </div>
+      <div class="photo-sticker">SASS<br><b>07</b></div>
+    </div>
     <div class="floating-note">✦ THE GOOD<br>OLD DAYS</div>
   </div>
-  <div class="hero-bottom"><span>ST. ANTHONY'S SECONDARY SCHOOL</span><span>CLASS OF 2007</span></div>
+
+  <div class="hero-bottom">
+    <span>ST. ANTHONY'S SECONDARY SCHOOL</span>
+    <span>CLASS OF 2007</span>
+  </div>
 </section>
+
 <section class="countdown-wrap">
-  <div><span class="eyebrow dark-eyebrow">THE BIG DAY IS GETTING CLOSER</span><h2>Save the date.</h2></div>
-  <div class="countdown" id="countdown"><div><b id="days">—</b><small>DAYS</small></div><div><b id="hours">—</b><small>HOURS</small></div><div><b id="minutes">—</b><small>MINUTES</small></div><div><b id="seconds">—</b><small>SECONDS</small></div></div>
+  <div>
+    <span class="eyebrow dark-eyebrow">THE BIG DAY IS GETTING CLOSER</span>
+    <h2>Save the date.</h2>
+  </div>
+  <div class="countdown" id="countdown">
+    <div><b id="days">—</b><small>DAYS</small></div>
+    <div><b id="hours">—</b><small>HOURS</small></div>
+    <div><b id="minutes">—</b><small>MINUTES</small></div>
+    <div><b id="seconds">—</b><small>SECONDS</small></div>
+  </div>
 </section>
-<section class="section about-section" id="about"><div class="section-tag">01 / THE REUNION</div><div class="two-col"><div><h2>Some bonds never<br><span>graduate.</span></h2></div><div><p class="large-copy">We shared classrooms, laughter, unforgettable moments and a chapter of life that will always be ours. Now it's time to come together again.</p><p>Whether it's been years since you last saw your classmates or you still keep in touch, this reunion is your chance to catch up, laugh, take pictures and make new memories.</p><a class="under-link" href="#rsvp">Be part of the reunion <b>↗</b></a></div></div><div class="feature-strip"><div><b>01</b><strong>Reconnect</strong><small>Find your old classmates.</small></div><div><b>02</b><strong>Remember</strong><small>Relive the moments.</small></div><div><b>03</b><strong>Celebrate</strong><small>Make new memories.</small></div></div></section>
-<section class="memory-section" id="memories"><div class="section-tag">02 / THE GOOD OLD DAYS</div><div class="section-heading"><h2>Remember when?</h2><p>Every face has a story. Every memory brings us closer.</p></div><div class="memory-grid"><article class="memory-card memory-blue"><span>THEN</span><h3>Those school days<br>we'll never forget.</h3><p>The stories, the friendships, the mischief.</p><b class="memory-icon">✳</b></article><article class="memory-card memory-orange"><span>NOW</span><h3>Look how far<br>we've come.</h3><p>Different journeys. One shared history.</p><b class="memory-icon">↗</b></article><article class="memory-card memory-green"><span>TOGETHER AGAIN</span><h3>Let's make<br>another chapter.</h3><p>The next memory starts with showing up.</p><b class="memory-icon">✦</b></article></div></section>
-<section class="section gallery-section" id="gallery"><div class="section-tag">03 / THE CLASS ALBUM</div><div class="section-heading"><h2>Faces &amp; memories.</h2><p>A growing album of our people and our moments.</p></div><div class="carousel"><button class="carousel-arrow prev" id="prevSlide" aria-label="Previous photo">←</button><div class="carousel-window"><div class="carousel-track" id="carouselTrack"><div class="gallery-slide slide-one"><span>01 / THE CLASS</span><b>One set.<br>One family.</b><small>Add your favourite class photo</small></div><div class="gallery-slide slide-two"><span>02 / THE MEMORIES</span><b>Remember<br>this moment?</b><small>Let's fill this album together</small></div><div class="gallery-slide slide-three"><span>03 / THE REUNION</span><b>Back<br>together.</b><small>December 27, 2026</small></div></div></div><button class="carousel-arrow next" id="nextSlide" aria-label="Next photo">→</button></div><div class="carousel-dots" id="carouselDots"><button class="active" aria-label="Slide 1"></button><button aria-label="Slide 2"></button><button aria-label="Slide 3"></button></div><p class="gallery-note">Organisers can add approved class photographs to the <code>assets</code> folder. Shared online photo uploads can be enabled after connecting the database.</p></section>
-<section class="event-section" id="programme"><div class="event-left"><div class="section-tag light-tag">04 / THE DETAILS</div><h2>It's a date.<br><span>Don't miss it.</span></h2><p>Come ready to reconnect, catch up and vibe. Your people are waiting.</p><div class="event-date"><b>27</b><span>DEC<br>2026</span></div></div><div class="event-right"><div class="event-detail"><small>DATE</small><b>Sunday, 27th December 2026</b></div><div class="event-detail"><small>TIME</small><b>2:00 PM prompt</b></div><div class="event-detail"><small>VENUE</small><b>House 13, GRA Ilorin</b></div><div class="event-detail"><small>ENTRY</small><b>Free entry · Free food · Free drinks</b></div><a class="btn btn-light" target="_blank" rel="noreferrer" href="https://www.google.com/maps/search/?api=1&query=House+13+GRA+Ilorin">Find the venue ↗</a></div></section>
-<section class="section rsvp-section" id="rsvp"><div class="rsvp-intro"><div class="section-tag">05 / SAVE YOUR SPOT</div><h2>You'll be<br><span>there, right?</span></h2><p>Let your classmates know you're coming. It only takes a minute.</p><div class="rsvp-stats"><div><b id="attendeeCount">0</b><small>CLASSMATES REGISTERED</small></div><div><b>∞</b><small>MEMORIES TO MAKE</small></div></div></div><form id="rsvpForm" class="rsvp-form"><label>Full name<input name="name" required placeholder="e.g. Alex Johnson"></label><label>Phone number / WhatsApp<input name="phone" required type="tel" placeholder="+234..."></label><label>Email address <small>(optional)</small><input name="email" type="email" placeholder="you@example.com"></label><label>Are you attending?<select name="attendance" required><option value="Yes">Yes, I'll be there!</option><option value="Maybe">I'm still confirming</option><option value="No">Sorry, I can't make it</option></select></label><label>Leave a message <small>(optional)</small><textarea name="message" rows="3" placeholder="A shout-out to your classmates..."></textarea></label><button class="btn btn-primary submit-btn" type="submit">Submit my RSVP <span>↗</span></button><p class="form-feedback" id="rsvpFeedback" role="status">Your details will only be used for reunion coordination.</p></form></section>
-<section class="attending-section" id="attending"><div class="section-tag">06 / THE ROLL CALL</div><div class="section-heading"><h2>Who's coming?</h2><p>See who's already looking forward to the reunion.</p></div><div class="attendee-list" id="attendeeList"><p class="empty-state">The roll call is waiting for its first names. Be the first to RSVP!</p></div></section>
-<section class="portal-promo"><div><span class="section-tag">ALUMNI COMMUNITY</span><h2>Stay connected<br>after the reunion.</h2><p>Create your SASS 07 alumni profile. Organisers will review registrations before granting access to the private community.</p></div><a class="btn btn-primary" href="portal.html">Join the alumni community ↗</a></section>
-<section class="final-cta"><span>THE CLASS OF 2007</span><h2>Tell a friend.<br><em>Tell a friend.</em></h2><p>One reunion. A lifetime of memories.</p><a class="btn btn-dark" href="#rsvp">I'm coming ↗</a></section>
+
+<section class="section about-section" id="about">
+  <div class="section-tag">01 / THE REUNION</div>
+  <div class="two-col">
+    <div><h2>Some bonds never<br><span>graduate.</span></h2></div>
+    <div>
+      <p class="large-copy">We shared classrooms, laughter, unforgettable moments and a chapter of life that will always be ours. Now it's time to come together again.</p>
+      <p>Whether it's been years since you last saw your classmates or you still keep in touch, this reunion is your chance to catch up, laugh, take pictures and make new memories.</p>
+      <a class="under-link" href="portal.html">Join the alumni community <b>↗</b></a>
+    </div>
+  </div>
+  <div class="feature-strip">
+    <div><b>01</b><strong>Reconnect</strong><small>Find your old classmates.</small></div>
+    <div><b>02</b><strong>Remember</strong><small>Relive the moments.</small></div>
+    <div><b>03</b><strong>Celebrate</strong><small>Make new memories.</small></div>
+  </div>
+</section>
+
+<section class="memory-section" id="memories">
+  <div class="section-tag">02 / THE GOOD OLD DAYS</div>
+  <div class="section-heading">
+    <h2>Remember when?</h2>
+    <p>Every face has a story. Every memory brings us closer.</p>
+  </div>
+  <div class="memory-grid">
+    <article class="memory-card memory-blue">
+      <span>THEN</span>
+      <h3>Those school days<br>we'll never forget.</h3>
+      <p>The stories, the friendships, the mischief.</p>
+      <b class="memory-icon">✳</b>
+    </article>
+    <article class="memory-card memory-orange">
+      <span>NOW</span>
+      <h3>Look how far<br>we've come.</h3>
+      <p>Different journeys. One shared history.</p>
+      <b class="memory-icon">↗</b>
+    </article>
+    <article class="memory-card memory-green">
+      <span>TOGETHER AGAIN</span>
+      <h3>Let's make<br>another chapter.</h3>
+      <p>The next memory starts with showing up.</p>
+      <b class="memory-icon">✦</b>
+    </article>
+  </div>
+</section>
+
+<section class="section gallery-section" id="gallery">
+  <div class="section-tag">03 / THE CLASS ALBUM</div>
+  <div class="section-heading">
+    <h2>Faces &amp; memories.</h2>
+    <p>A growing album of our people and our moments.</p>
+  </div>
+  <div class="carousel">
+    <button class="carousel-arrow prev" id="prevSlide" aria-label="Previous photo">←</button>
+    <div class="carousel-window">
+      <div class="carousel-track" id="carouselTrack">
+        <div class="gallery-slide slide-one">
+          <span>01 / THE CLASS</span>
+          <b>One set.<br>One family.</b>
+          <small>Add your favourite class photo</small>
+        </div>
+        <div class="gallery-slide slide-two">
+          <span>02 / THE MEMORIES</span>
+          <b>Remember<br>this moment?</b>
+          <small>Let's fill this album together</small>
+        </div>
+        <div class="gallery-slide slide-three">
+          <span>03 / THE REUNION</span>
+          <b>Back<br>together.</b>
+          <small>December 27, 2026</small>
+        </div>
+      </div>
+    </div>
+    <button class="carousel-arrow next" id="nextSlide" aria-label="Next photo">→</button>
+  </div>
+  <div class="carousel-dots" id="carouselDots">
+    <button class="active" aria-label="Slide 1"></button>
+    <button aria-label="Slide 2"></button>
+    <button aria-label="Slide 3"></button>
+  </div>
+  <p class="gallery-note">Organisers can add approved class photographs to the gallery.</p>
+</section>
+
+<section class="event-section" id="programme">
+  <div class="event-left">
+    <div class="section-tag light-tag">04 / THE DETAILS</div>
+    <h2>It's a date.<br><span>Don't miss it.</span></h2>
+    <p>Come ready to reconnect, catch up and vibe. Your people are waiting.</p>
+    <div class="event-date"><b>27</b><span>DEC<br>2026</span></div>
+  </div>
+  <div class="event-right">
+    <div class="event-detail"><small>DATE</small><b>Sunday, 27th December 2026</b></div>
+    <div class="event-detail"><small>TIME</small><b>2:00 PM prompt</b></div>
+    <div class="event-detail"><small>VENUE</small><b>House 13, GRA Ilorin</b></div>
+    <div class="event-detail"><small>ENTRY</small><b>Free entry · Free food · Free drinks</b></div>
+    <a class="btn btn-light" target="_blank" rel="noreferrer" href="https://www.google.com/maps/search/?api=1&query=House+13+GRA+Ilorin">Find the venue ↗</a>
+  </div>
+</section>
+
+<section class="attending-section" id="attending">
+  <div class="section-tag">05 / THE ROLL CALL</div>
+  <div class="section-heading">
+    <h2>Who's coming?</h2>
+    <p>See the SASS 07 alumni who have registered and been approved.</p>
+  </div>
+  <div class="attendee-list" id="attendeeList">
+    <p class="empty-state">The roll call is waiting for its first names. Join the alumni community!</p>
+  </div>
+  <div class="section-heading">
+    <a class="btn btn-primary" href="portal.html">Join the alumni portal ↗</a>
+  </div>
+</section>
+
+<section class="portal-promo">
+  <div>
+    <span class="section-tag">ALUMNI COMMUNITY</span>
+    <h2>Stay connected<br>after the reunion.</h2>
+    <p>Create your SASS 07 alumni profile. Organisers will review registrations before granting access to the private community.</p>
+  </div>
+  <a class="btn btn-primary" href="portal.html">Join the alumni community ↗</a>
+</section>
+
+<section class="final-cta">
+  <span>THE CLASS OF 2007</span>
+  <h2>Tell a friend.<br><em>Tell a friend.</em></h2>
+  <p>One reunion. A lifetime of memories.</p>
+  <a class="btn btn-dark" href="portal.html">Join the alumni portal ↗</a>
+</section>
+
 </main>
-<footer><a class="brand footer-brand" href="#home"><span class="brand-mark">S</span><span><b>SASS 07 SET</b><small>CELEBRATE · RECONNECT · VIBE</small></span></a><p>Made for the memories. © 2026 SASS 07 Set Reunion.</p><a href="#home">Back to top ↑</a></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script>
-</body></html>
+
+<footer>
+  <a class="brand footer-brand" href="#home">
+    <span class="brand-mark">S</span>
+    <span><b>SASS 07 SET</b><small>CELEBRATE · RECONNECT · VIBE</small></span>
+  </a>
+  <p>Made for the memories. © 2026 SASS 07 Set Reunion.</p>
+  <a href="#home">Back to top ↑</a>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
