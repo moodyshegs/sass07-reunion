@@ -199,14 +199,16 @@
               ${actions ? `
                 <td>
                   <div class="action-row">
-                    ${x.approval_status !== "approved"
-                      ? `<button class="mini-btn" data-member="${x.id}" data-status="approved">Approve</button>`
-                      : ""
-                    }
+                    ${x.approval_status === "rejected"
+                      ? `<button class="mini-btn reject" data-delete-member="${x.id}">Delete permanently</button>`
+                      : `
+                        ${x.approval_status !== "approved"
+                          ? `<button class="mini-btn" data-member="${x.id}" data-status="approved">Approve</button>`
+                          : ""
+                        }
 
-                    ${x.approval_status !== "rejected"
-                      ? `<button class="mini-btn reject" data-member="${x.id}" data-status="rejected">Reject</button>`
-                      : ""
+                        <button class="mini-btn reject" data-member="${x.id}" data-status="rejected">Reject</button>
+                      `
                     }
                   </div>
                 </td>
@@ -224,7 +226,9 @@
 
     const rows = members.filter(x => {
       const matchesFilter =
-        filter === "all" || x.approval_status === filter;
+        filter === "all"
+          ? x.approval_status !== "rejected"
+          : x.approval_status === filter;
 
       const searchable = [
         x.full_name,
@@ -247,6 +251,13 @@
         b.onclick = () =>
           updateMember(b.dataset.member, b.dataset.status);
       });
+
+    $("membersTable")
+      .querySelectorAll("[data-delete-member]")
+      .forEach(b => {
+        b.onclick = () =>
+          deleteRejectedMember(b.dataset.deleteMember);
+      });
   }
 
   $("memberSearch").addEventListener("input", renderMembers);
@@ -268,6 +279,35 @@
       alert("Could not update membership. Check your database permissions.");
       return;
     }
+
+    await loadMembers();
+  }
+
+  async function deleteRejectedMember(id) {
+    const member = members.find(x => x.id === id);
+
+    if (!member || member.approval_status !== "rejected") return;
+
+    const confirmed = confirm(
+      "Permanently delete " + member.full_name +
+      " from the membership records? This cannot be undone."
+    );
+
+    if (!confirmed) return;
+
+    const { error } = await client
+      .from("alumni_profiles")
+      .delete()
+      .eq("id", id)
+      .eq("approval_status", "rejected");
+
+    if (error) {
+      console.error(error);
+      alert("Could not delete this record. Please check database permissions or related records.");
+      return;
+    }
+
+    alert("Rejected membership record deleted successfully.");
 
     await loadMembers();
   }
@@ -516,147 +556,146 @@
     await loadMemberMedia();
   }
 
-  // HOMEPAGE GALLERY UPLOAD
-// HOMEPAGE GALLERY MULTIPLE UPLOAD
+  // HOMEPAGE GALLERY MULTIPLE UPLOAD
 
-const galleryForm = $("galleryUploadForm");
+  const galleryForm = $("galleryUploadForm");
 
-galleryForm.addEventListener("submit", async e => {
-  e.preventDefault();
+  galleryForm.addEventListener("submit", async e => {
+    e.preventDefault();
 
-  const files = Array.from($("galleryFile").files);
-  const title = $("galleryTitle").value.trim();
-  const caption = $("galleryCaption").value.trim();
-  const feedback = $("galleryFeedback");
-  const button = galleryForm.querySelector('button[type="submit"]');
+    const files = Array.from($("galleryFile").files);
+    const title = $("galleryTitle").value.trim();
+    const caption = $("galleryCaption").value.trim();
+    const feedback = $("galleryFeedback");
+    const button = galleryForm.querySelector('button[type="submit"]');
 
-  const allowedTypes = [
-    "image/jpeg",
-    "image/png",
-    "image/webp",
-    "image/gif",
-    "video/mp4",
-    "video/webm",
-    "video/quicktime"
-  ];
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/gif",
+      "video/mp4",
+      "video/webm",
+      "video/quicktime"
+    ];
 
-  if (!files.length) {
-    feedback.textContent = "Please select at least one picture or video.";
-    return;
-  }
+    if (!files.length) {
+      feedback.textContent = "Please select at least one picture or video.";
+      return;
+    }
 
-  if (!title) {
-    feedback.textContent = "Please enter a title.";
-    return;
-  }
+    if (!title) {
+      feedback.textContent = "Please enter a title.";
+      return;
+    }
 
-  const invalidFile = files.find(file =>
-    !allowedTypes.includes(file.type) ||
-    file.size > 50 * 1024 * 1024
-  );
+    const invalidFile = files.find(file =>
+      !allowedTypes.includes(file.type) ||
+      file.size > 50 * 1024 * 1024
+    );
 
-  if (invalidFile) {
-    feedback.textContent =
-      invalidFile.size > 50 * 1024 * 1024
-        ? invalidFile.name + " is larger than 50 MB."
-        : invalidFile.name + " has an unsupported file type.";
-    return;
-  }
+    if (invalidFile) {
+      feedback.textContent =
+        invalidFile.size > 50 * 1024 * 1024
+          ? invalidFile.name + " is larger than 50 MB."
+          : invalidFile.name + " has an unsupported file type.";
+      return;
+    }
 
-  const { data: { session } } = await client.auth.getSession();
+    const { data: { session } } = await client.auth.getSession();
 
-  if (!session) {
-    feedback.textContent = "Your session has expired. Please sign in again.";
-    return;
-  }
+    if (!session) {
+      feedback.textContent = "Your session has expired. Please sign in again.";
+      return;
+    }
 
-  button.disabled = true;
+    button.disabled = true;
 
-  let successful = 0;
-  let failed = 0;
+    let successful = 0;
+    let failed = 0;
 
-  try {
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
+    try {
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
 
-      button.textContent =
-        "Uploading " + (i + 1) + " of " + files.length + "…";
+        button.textContent =
+          "Uploading " + (i + 1) + " of " + files.length + "…";
+
+        feedback.textContent =
+          "Please wait. Uploading " + file.name + "...";
+
+        const originalName = file.name
+          .split(".")
+          .slice(0, -1)
+          .join(".")
+          .replace(/[^a-zA-Z0-9_-]/g, "-")
+          .slice(0, 60) || "gallery";
+
+        const extension = file.name.includes(".")
+          ? file.name.split(".").pop().toLowerCase()
+          : "file";
+
+        const filePath =
+          session.user.id + "/" + Date.now() + "-" + i + "-" +
+          originalName + "." + extension;
+
+        const mediaType = file.type.startsWith("video/")
+          ? "video"
+          : "image";
+
+        try {
+          const { error: uploadError } = await client
+            .storage
+            .from("reunion-gallery")
+            .upload(filePath, file, {
+              cacheControl: "3600",
+              upsert: false,
+              contentType: file.type
+            });
+
+          if (uploadError) throw uploadError;
+
+          const { error: insertError } = await client
+            .from("homepage_gallery")
+            .insert({
+              title,
+              caption,
+              file_path: filePath,
+              media_type: mediaType,
+              status: "published",
+              created_by: session.user.id
+            });
+
+          if (insertError) {
+            await client.storage
+              .from("reunion-gallery")
+              .remove([filePath]);
+
+            throw insertError;
+          }
+
+          successful++;
+
+        } catch (error) {
+          console.error("Failed to upload " + file.name, error);
+          failed++;
+        }
+      }
 
       feedback.textContent =
-        "Please wait. Uploading " + file.name + "...";
+        successful + " file(s) uploaded successfully. " +
+        (failed ? failed + " file(s) failed to upload." : "");
 
-      const originalName = file.name
-        .split(".")
-        .slice(0, -1)
-        .join(".")
-        .replace(/[^a-zA-Z0-9_-]/g, "-")
-        .slice(0, 60) || "gallery";
-
-      const extension = file.name.includes(".")
-        ? file.name.split(".").pop().toLowerCase()
-        : "file";
-
-      const filePath =
-        session.user.id + "/" + Date.now() + "-" + i + "-" +
-        originalName + "." + extension;
-
-      const mediaType = file.type.startsWith("video/")
-        ? "video"
-        : "image";
-
-      try {
-        const { error: uploadError } = await client
-          .storage
-          .from("reunion-gallery")
-          .upload(filePath, file, {
-            cacheControl: "3600",
-            upsert: false,
-            contentType: file.type
-          });
-
-        if (uploadError) throw uploadError;
-
-        const { error: insertError } = await client
-          .from("homepage_gallery")
-          .insert({
-            title,
-            caption,
-            file_path: filePath,
-            media_type: mediaType,
-            status: "published",
-            created_by: session.user.id
-          });
-
-        if (insertError) {
-          await client.storage
-            .from("reunion-gallery")
-            .remove([filePath]);
-
-          throw insertError;
-        }
-
-        successful++;
-
-      } catch (error) {
-        console.error("Failed to upload " + file.name, error);
-        failed++;
+      if (successful > 0) {
+        galleryForm.reset();
+        await loadHomepageGallery();
       }
+
+    } finally {
+      button.disabled = false;
+      button.textContent = "Upload to homepage gallery ↗";
     }
-
-    feedback.textContent =
-      successful + " file(s) uploaded successfully. " +
-      (failed ? failed + " file(s) failed to upload." : "");
-
-    if (successful > 0) {
-      galleryForm.reset();
-      await loadHomepageGallery();
-    }
-
-  } finally {
-    button.disabled = false;
-    button.textContent = "Upload to homepage gallery ↗";
-  }
-});
+  });
 
   // LOAD AND MANAGE HOMEPAGE GALLERY
 
@@ -699,143 +738,4 @@ galleryForm.addEventListener("submit", async e => {
 
     container.innerHTML = rows.map(x => {
       const { data } = client.storage
-        .from("reunion-gallery")
-        .getPublicUrl(x.file_path);
-
-      const url = data.publicUrl;
-
-      const preview = x.media_type === "video"
-        ? `
-          <video controls playsinline preload="metadata"
-            style="width:100%;max-height:350px;border-radius:12px;background:#111;">
-            <source src="${esc(url)}">
-            Your browser does not support video playback.
-          </video>
-        `
-        : `
-          <img src="${esc(url)}"
-            alt="${esc(x.title)}"
-            loading="lazy"
-            style="width:100%;max-height:350px;object-fit:contain;border-radius:12px;background:#111;">
-        `;
-
-      return `
-        <article class="moderation-card" style="margin-bottom:20px;">
-
-          <div style="margin-bottom:14px;">
-            ${preview}
-          </div>
-
-          <h3>${esc(x.title)}</h3>
-          <p>${esc(x.caption || "No caption provided.")}</p>
-
-          <div style="margin:12px 0;">
-            <span class="status-pill ${esc(x.status)}">
-              ${esc(x.status)}
-            </span>
-            <span class="muted"> · ${esc(x.media_type)} · ${date(x.created_at)}</span>
-          </div>
-
-          <div class="action-row">
-            ${x.status === "published"
-              ? `<button class="mini-btn reject" data-gallery="${x.id}" data-action="hide">Hide from homepage</button>`
-              : `<button class="mini-btn" data-gallery="${x.id}" data-action="publish">Publish again</button>`
-            }
-
-            <button class="mini-btn reject"
-              data-gallery="${x.id}"
-              data-action="delete">Delete permanently</button>
-          </div>
-
-        </article>
-      `;
-    }).join("");
-
-    container
     
-    .querySelectorAll("[data-gallery]").forEach(button => {
-      button.onclick = () =>
-        manageGalleryItem(button.dataset.gallery, button.dataset.action);
-    });
-  }
-
-  $("galleryFilter").addEventListener("change", renderHomepageGallery);
-
-  async function manageGalleryItem(id, action) {
-    const item = galleryItems.find(x => x.id === id);
-    if (!item) return;
-
-    if (action === "delete") {
-      if (!confirm("Permanently delete this gallery item and its uploaded file?")) return;
-
-      const { error: storageError } = await client.storage
-        .from("reunion-gallery")
-        .remove([item.file_path]);
-
-      if (storageError) {
-        console.error(storageError);
-        alert("Could not delete the uploaded file.");
-        return;
-      }
-
-      const { error: rowError } = await client
-        .from("homepage_gallery")
-        .delete()
-        .eq("id", id);
-
-      if (rowError) {
-        console.error(rowError);
-        alert("File deleted, but database record could not be removed.");
-        return;
-      }
-    } else {
-      const newStatus = action === "hide" ? "hidden" : "published";
-
-      const { error } = await client
-        .from("homepage_gallery")
-        .update({ status: newStatus })
-        .eq("id", id);
-
-      if (error) {
-        console.error(error);
-        alert("Could not update gallery item.");
-        return;
-      }
-    }
-
-    await loadHomepageGallery();
-  }
-
-  // ANNOUNCEMENTS
-
-  $("announcementForm").addEventListener("submit", async e => {
-    e.preventDefault();
-
-    const f = e.currentTarget;
-    const b = f.querySelector("button");
-    const v = Object.fromEntries(new FormData(f).entries());
-
-    b.disabled = true;
-    b.textContent = "Publishing…";
-
-    const { error } = await client
-      .from("announcements")
-      .insert({
-        title: v.title.trim(),
-        body: v.body.trim(),
-        category: v.category
-      });
-
-    $("announcementFeedback").textContent = error
-      ? "Announcement could not be published. Please check the database setup."
-      : "Announcement published for approved alumni.";
-
-    if (!error) f.reset();
-
-    b.disabled = false;
-    b.textContent = "Publish announcement ↗";
-  });
-
-  init();
-})();
-
