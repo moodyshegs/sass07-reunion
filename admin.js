@@ -2,11 +2,18 @@
 (() => {
   const cfg = window.SASS_CONFIG || {};
   const ready = !!(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase);
-  const client = ready ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey) : null;
+  const client = ready
+    ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey)
+    : null;
 
   const $ = id => document.getElementById(id);
+
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
   }[c]));
 
   let members = [], posts = [];
@@ -21,6 +28,7 @@
     document.querySelectorAll(".app-view").forEach(x =>
       x.classList.toggle("active", x.id === "view-" + view)
     );
+
     document.querySelectorAll(".side-link").forEach(x =>
       x.classList.toggle("active", x.dataset.view === view)
     );
@@ -40,7 +48,11 @@
   };
 
   const date = v => v
-    ? new Date(v).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })
+    ? new Date(v).toLocaleDateString(undefined, {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      })
     : "";
 
   async function init() {
@@ -56,7 +68,8 @@
       return;
     }
 
-    const { data: isAdmin, error } = await client.rpc("is_reunion_admin");
+    const { data: isAdmin, error } =
+      await client.rpc("is_reunion_admin");
 
     if (error || !isAdmin) {
       state("This account does not have organiser access. Sign in with an approved organiser account.");
@@ -75,13 +88,16 @@
     $("adminGreeting").textContent =
       "Organiser · " + (profile?.full_name || session.user.email);
 
-    await Promise.all([loadMembers(), loadPosts()]);
+    await Promise.all([
+      loadMembers(),
+      loadPosts()
+    ]);
   }
 
   async function loadMembers() {
     const { data, error } = await client
       .from("alumni_profiles")
-      .select("id,full_name,phone,city,occupation,approval_status,created_at")
+      .select("id,full_name,phone,city,occupation,school_arm,approval_status,created_at")
       .order("created_at", { ascending: false });
 
     if (error) {
@@ -96,7 +112,8 @@
     let emailMap = {};
 
     if (ids.length) {
-      const { data: emails, error: emailError } = await client.rpc("get_member_emails");
+      const { data: emails, error: emailError } =
+        await client.rpc("get_member_emails");
 
       if (!emailError && emails) {
         emails.forEach(x => {
@@ -110,13 +127,20 @@
       email: emailMap[x.id] || ""
     }));
 
-    const pending = members.filter(x => x.approval_status === "pending");
-    const approved = members.filter(x => x.approval_status === "approved");
+    const pending = members.filter(
+      x => x.approval_status === "pending"
+    );
+
+    const approved = members.filter(
+      x => x.approval_status === "approved"
+    );
 
     $("pendingCount").textContent = pending.length;
     $("approvedCount").textContent = approved.length;
 
-    $("recentRequests").innerHTML = table(pending.slice(0, 5), false);
+    $("recentRequests").innerHTML =
+      table(pending.slice(0, 5), false);
+
     renderMembers();
   }
 
@@ -130,6 +154,7 @@
         <thead>
           <tr>
             <th>Name</th>
+            <th>School Arm</th>
             <th>Email</th>
             <th>Phone</th>
             <th>Joined</th>
@@ -137,32 +162,56 @@
             ${actions ? "<th>Action</th>" : ""}
           </tr>
         </thead>
+
         <tbody>
           ${rows.map(x => `
             <tr>
               <td>
                 <b>${esc(x.full_name)}</b><br>
-                <span class="muted">${esc([x.occupation, x.city].filter(Boolean).join(" · "))}</span>
+                <span class="muted">
+                  ${esc([x.occupation, x.city].filter(Boolean).join(" · "))}
+                </span>
               </td>
+
+              <td>
+                ${x.school_arm
+                  ? `<b>Arm ${esc(x.school_arm)}</b>`
+                  : '<span class="muted">Not provided</span>'
+                }
+              </td>
+
               <td>${esc(x.email || "Not available")}</td>
+
               <td>${esc(x.phone)}</td>
+
               <td>${date(x.created_at)}</td>
-              <td><span class="status-pill ${esc(x.approval_status)}">${esc(x.approval_status)}</span></td>
+
+              <td>
+                <span class="status-pill ${esc(x.approval_status)}">
+                  ${esc(x.approval_status)}
+                </span>
+              </td>
+
               ${actions ? `
                 <td>
                   <div class="action-row">
                     ${x.approval_status !== "approved"
                       ? `<button class="mini-btn" data-member="${x.id}" data-status="approved">Approve</button>`
-                      : ""}
+                      : ""
+                    }
+
                     ${x.approval_status !== "rejected"
                       ? `<button class="mini-btn reject" data-member="${x.id}" data-status="rejected">Reject</button>`
-                      : ""}
+                      : ""
+                    }
                   </div>
-                </td>` : ""}
+                </td>
+              ` : ""}
             </tr>
           `).join("")}
         </tbody>
-      </table>`;
+      </table>
+    `;
   }
 
   function renderMembers() {
@@ -174,7 +223,13 @@
         filter === "all" || x.approval_status === filter;
 
       const searchable = [
-        x.full_name, x.email, x.phone, x.city, x.occupation
+        x.full_name,
+        x.email,
+        x.phone,
+        x.city,
+        x.occupation,
+        x.school_arm,
+        x.school_arm ? "arm " + x.school_arm : ""
       ].join(" ").toLowerCase();
 
       return matchesFilter && searchable.includes(q);
@@ -182,9 +237,12 @@
 
     $("membersTable").innerHTML = table(rows, true);
 
-    $("membersTable").querySelectorAll("[data-member]").forEach(b => {
-      b.onclick = () => updateMember(b.dataset.member, b.dataset.status);
-    });
+    $("membersTable")
+      .querySelectorAll("[data-member]")
+      .forEach(b => {
+        b.onclick = () =>
+          updateMember(b.dataset.member, b.dataset.status);
+      });
   }
 
   $("memberSearch").addEventListener("input", renderMembers);
@@ -222,6 +280,7 @@
     }
 
     posts = data || [];
+
     $("pendingMemoryCount").textContent =
       posts.filter(x => x.status === "pending").length;
 
@@ -236,26 +295,37 @@
       ? rows.map(x => `
           <article class="moderation-card">
             <div class="feed-meta">
-              ${esc(x.author?.full_name || "Alumni member")} · ${date(x.created_at)}
-              · <span class="status-pill ${esc(x.status)}">${esc(x.status)}</span>
+              ${esc(x.author?.full_name || "Alumni member")}
+              · ${date(x.created_at)}
+              · <span class="status-pill ${esc(x.status)}">
+                  ${esc(x.status)}
+                </span>
             </div>
+
             <h3>${esc(x.title)}</h3>
             <p>${esc(x.body)}</p>
+
             <div class="action-row">
               ${x.status !== "approved"
                 ? `<button class="mini-btn" data-post="${x.id}" data-status="approved">Publish</button>`
-                : ""}
+                : ""
+              }
+
               ${x.status !== "rejected"
                 ? `<button class="mini-btn reject" data-post="${x.id}" data-status="rejected">Reject</button>`
-                : ""}
+                : ""
+              }
             </div>
           </article>
         `).join("")
       : '<div class="empty-state">No memories in this category.</div>';
 
-    $("moderationList").querySelectorAll("[data-post]").forEach(b => {
-      b.onclick = () => updatePost(b.dataset.post, b.dataset.status);
-    });
+    $("moderationList")
+      .querySelectorAll("[data-post]")
+      .forEach(b => {
+        b.onclick = () =>
+          updatePost(b.dataset.post, b.dataset.status);
+      });
   }
 
   $("memoryFilter").addEventListener("change", renderPosts);
@@ -284,11 +354,13 @@
     b.disabled = true;
     b.textContent = "Publishing…";
 
-    const { error } = await client.from("announcements").insert({
-      title: v.title.trim(),
-      body: v.body.trim(),
-      category: v.category
-    });
+    const { error } = await client
+      .from("announcements")
+      .insert({
+        title: v.title.trim(),
+        body: v.body.trim(),
+        category: v.category
+      });
 
     $("announcementFeedback").textContent = error
       ? "Announcement could not be published. Please check the database setup."
