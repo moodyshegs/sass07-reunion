@@ -2,6 +2,7 @@
 (() => {
   const cfg = window.SASS_CONFIG || {};
   const ready = !!(cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase);
+
   const client = ready
     ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey)
     : null;
@@ -16,7 +17,7 @@
     "'": "&#39;"
   }[c]));
 
-  let members = [], posts = [];
+  let members = [], posts = [], memberMedia = [];
 
   function state(msg) {
     $("adminAccessState").textContent = msg;
@@ -32,6 +33,8 @@
     document.querySelectorAll(".side-link").forEach(x =>
       x.classList.toggle("active", x.dataset.view === view)
     );
+
+    if (view === "media") loadMemberMedia();
   }
 
   document.querySelectorAll("[data-view]").forEach(b =>
@@ -93,6 +96,8 @@
       loadPosts()
     ]);
   }
+
+  // MEMBERSHIP MANAGEMENT
 
   async function loadMembers() {
     const { data, error } = await client
@@ -181,9 +186,7 @@
               </td>
 
               <td>${esc(x.email || "Not available")}</td>
-
               <td>${esc(x.phone)}</td>
-
               <td>${date(x.created_at)}</td>
 
               <td>
@@ -268,6 +271,8 @@
     await loadMembers();
   }
 
+  // MEMORY MODERATION
+
   async function loadPosts() {
     const { data, error } = await client
       .from("memories")
@@ -343,6 +348,174 @@
 
     await loadPosts();
   }
+
+  // MEMBER PHOTO AND VIDEO REVIEW
+
+  async function loadMemberMedia() {
+    const container = $("memberMediaList");
+
+    container.innerHTML =
+      '<div class="empty-state">Loading member submissions…</div>';
+
+    const { data, error } = await client
+      .from("member_media")
+      .select("id,owner_id,file_path,media_type,caption,status,created_at")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error(error);
+      container.innerHTML =
+        '<div class="empty-state">Unable to load member media. Please check your database permissions.</div>';
+      return;
+    }
+
+    const records = data || [];
+    const ownerIds = [...new Set(records.map(x => x.owner_id))];
+
+    let profileMap = {};
+
+    if (ownerIds.length) {
+      const { data: profiles, error: profileError } = await client
+        .from("alumni_profiles")
+        .select("id,full_name,school_arm")
+        .in("id", ownerIds);
+
+      if (!profileError && profiles) {
+        profiles.forEach(p => {
+          profileMap[p.id] = p;
+        });
+      }
+    }
+
+    const mediaWithDetails = await Promise.all(
+      records.map(async item => {
+        const { data: signed, error: signedError } = await client
+          .storage
+          .from("member-media")
+          .createSignedUrl(item.file_path, 3600);
+
+        return {
+          ...item,
+          profile: profileMap[item.owner_id] || {},
+          mediaUrl: signedError ? "" : signed?.signedUrl || ""
+        };
+      })
+    );
+
+    memberMedia = mediaWithDetails;
+    renderMemberMedia();
+  }
+
+  function renderMemberMedia() {
+    const filter = $("mediaFilter").value;
+
+    const rows = memberMedia.filter(x =>
+      filter === "all" || x.status === filter
+    );
+
+    const container = $("memberMediaList");
+
+    if (!rows.length) {
+      container.innerHTML =
+        '<div class="empty-state">There are no submissions in this category.</div>';
+      return;
+    }
+
+    container.innerHTML = rows.map(x => {
+      let preview = "";
+
+      if (!x.mediaUrl) {
+        preview = '<div class="empty-state">Preview unavailable. Check storage access.</div>';
+      } else if (x.media_type === "video") {
+        preview = `
+          <video controls playsinline preload="metadata"
+            style="width:100%;max-height:380px;border-radius:12px;background:#111;">
+            <source src="${esc(x.mediaUrl)}">
+            Your browser does not support video playback.
+          </video>
+        `;
+      } else {
+        preview = `
+          <img src="${esc(x.mediaUrl)}"
+            alt="Member submission"
+            loading="lazy"
+            style="width:100%;max-height:380px;object-fit:contain;border-radius:12px;background:#111;">
+        `;
+      }
+
+      return `
+        <article class="moderation-card" style="margin-bottom:20px;">
+
+          <div class="feed-meta">
+            <strong>${esc(x.profile.full_name || "Alumni member")}</strong>
+            ${x.profile.school_arm
+              ? ` · Arm ${esc(x.profile.school_arm)}`
+              : ""
+            }
+            · ${date(x.created_at)}
+          </div>
+
+          <div style="margin:15px 0;">
+            ${preview}
+          </div>
+
+          <p>${esc(x.caption || "No caption provided.")}</p>
+
+          <div style="margin:12px 0;">
+            <span class="status-pill ${esc(x.status)}">
+              ${esc(x.status)}
+            </span>
+            <span class="muted">
+              · ${esc(x.media_type)}
+            </span>
+          </div>
+
+          <div class="action-row">
+            ${x.status !== "approved"
+              ? `<button class="mini-btn" data-media="${x.id}" data-status="approved">Approve</button>`
+              : ""
+            }
+
+            ${x.status !== "rejected"
+              ? `<button class="mini-btn reject" data-media="${x.id}" data-status="rejected">Reject</button>`
+              : ""
+            }
+          </div>
+
+        </article>
+      `;
+    }).join("");
+
+    container.querySelectorAll("[data-media]").forEach(button => {
+      button.onclick = () =>
+        updateMemberMedia(button.dataset.media, button.dataset.status);
+    });
+  }
+
+  $("mediaFilter").addEventListener("change", renderMemberMedia);
+
+  async function updateMemberMedia(id, status) {
+    const action = status === "approved" ? "approve" : "reject";
+
+    if (!confirm("Are you sure you want to " + action + " this submission?")) {
+      return;
+    }
+
+    const { error } = await client
+      .from("member_media")
+      .update({ status })
+      .eq("id", id);
+
+    if (error) {
+      console.error(error);
+      alert("Could not update this submission. Please check the database permissions.");
+      return;
+    }
+
+    await loadMemberMedia();
+  }
+
+  // ANNOUNCEMENTS
 
   $("announcementForm").addEventListener("submit", async e => {
     e.preventDefault();
