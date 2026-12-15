@@ -184,79 +184,25 @@
     `;
 
     document.body.appendChild(viewer);
-
-    function closeViewer() {
-      viewer.classList.remove("open");
-      document.body.style.overflow = "";
-      $("galleryViewerMedia").innerHTML = "";
-    }
-
-    viewer.querySelector(".gallery-viewer-close")
-      .addEventListener("click", closeViewer);
-
-    viewer.addEventListener("click", event => {
-      if (event.target === viewer) closeViewer();
-    });
-
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape") closeViewer();
-    });
   }
 
   const track = $("carouselTrack");
+  const mediaBox = $("galleryViewerMedia");
 
-  if (track.dataset.viewerReady === "true") return;
-  track.dataset.viewerReady = "true";
-
-  // MOBILE SWIPE SUPPORT
-
+  let viewerSlideIndex = 0;
   let touchStartX = 0;
   let touchStartY = 0;
-  let suppressClick = false;
 
-  track.addEventListener("touchstart", event => {
-    if (event.touches.length !== 1) return;
+  function displayViewerSlide(index) {
+    const cards = [...track.children];
 
-    touchStartX = event.touches[0].clientX;
-    touchStartY = event.touches[0].clientY;
-  }, { passive: true });
+    if (!cards.length) return;
 
-  track.addEventListener("touchend", event => {
-    if (!event.changedTouches.length) return;
+    viewerSlideIndex = (index + cards.length) % cards.length;
 
-    const touchEndX = event.changedTouches[0].clientX;
-    const touchEndY = event.changedTouches[0].clientY;
-
-    const differenceX = touchEndX - touchStartX;
-    const differenceY = touchEndY - touchStartY;
-
-    if (
-      Math.abs(differenceX) > 50 &&
-      Math.abs(differenceX) > Math.abs(differenceY)
-    ) {
-      suppressClick = true;
-
-      if (differenceX < 0) {
-        showSlide(slide + 1);
-      } else {
-        showSlide(slide - 1);
-      }
-
-      setTimeout(() => {
-        suppressClick = false;
-      }, 500);
-    }
-  }, { passive: true });
-
-  // OPEN FULL-SCREEN VIEWER
-
-  track.addEventListener("click", event => {
-    if (suppressClick) return;
-
-    const card = event.target.closest(".gallery-slide");
-    if (!card) return;
-
+    const card = cards[viewerSlideIndex];
     const original = card.querySelector(".gallery-media");
+
     if (!original) return;
 
     const media = original.cloneNode(false);
@@ -270,7 +216,6 @@
       media.playsInline = true;
     }
 
-    const mediaBox = $("galleryViewerMedia");
     mediaBox.innerHTML = "";
     mediaBox.appendChild(media);
 
@@ -279,6 +224,82 @@
 
     $("galleryViewerDescription").textContent =
       card.querySelector("small")?.textContent || "";
+  }
+
+  function closeViewer() {
+    viewer.classList.remove("open");
+    document.body.style.overflow = "";
+    mediaBox.innerHTML = "";
+  }
+
+  const closeButton = viewer.querySelector(".gallery-viewer-close");
+
+  if (closeButton.dataset.ready !== "true") {
+    closeButton.dataset.ready = "true";
+    closeButton.addEventListener("click", closeViewer);
+  }
+
+  if (viewer.dataset.backdropReady !== "true") {
+    viewer.dataset.backdropReady = "true";
+
+    viewer.addEventListener("click", event => {
+      if (event.target === viewer) closeViewer();
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeViewer();
+    });
+  }
+
+  // SWIPE INSIDE FULL-SCREEN VIEWER
+
+  if (viewer.dataset.swipeReady !== "true") {
+    viewer.dataset.swipeReady = "true";
+
+    viewer.addEventListener("touchstart", event => {
+      if (!event.target.closest("#galleryViewerMedia")) return;
+      if (event.touches.length !== 1) return;
+
+      touchStartX = event.touches[0].clientX;
+      touchStartY = event.touches[0].clientY;
+    }, { passive: true });
+
+    viewer.addEventListener("touchend", event => {
+      if (!event.changedTouches.length) return;
+
+      const endX = event.changedTouches[0].clientX;
+      const endY = event.changedTouches[0].clientY;
+
+      const differenceX = endX - touchStartX;
+      const differenceY = endY - touchStartY;
+
+      if (
+        Math.abs(differenceX) > 50 &&
+        Math.abs(differenceX) > Math.abs(differenceY)
+      ) {
+        if (differenceX < 0) {
+          displayViewerSlide(viewerSlideIndex + 1);
+        } else {
+          displayViewerSlide(viewerSlideIndex - 1);
+        }
+      }
+    }, { passive: true });
+  }
+
+  if (track.dataset.viewerReady === "true") return;
+  track.dataset.viewerReady = "true";
+
+  // OPEN FULL-SCREEN VIEWER
+
+  track.addEventListener("click", event => {
+    const card = event.target.closest(".gallery-slide");
+    if (!card) return;
+
+    const index = [...track.children].indexOf(card);
+
+    if (index < 0) return;
+
+    displayViewerSlide(index);
 
     viewer.classList.add("open");
     document.body.style.overflow = "hidden";
