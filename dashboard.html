@@ -9,10 +9,12 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="portal-app.css">
+
 <style>
-  [hidden] {
+[hidden] {
   display: none !important;
-  }
+}
+
 .toolbar select,
 .memory-form select {
   width: 100%;
@@ -118,6 +120,16 @@
     <form id="profileForm">
 
       <label>
+        Profile picture
+        <input
+          type="file"
+          id="avatarFile"
+          accept="image/jpeg,image/png,image/webp,image/gif"
+        >
+        <small class="muted">Choose a clear photo of yourself.</small>
+      </label>
+
+      <label>
         Phone / WhatsApp
         <input
           type="tel"
@@ -174,6 +186,43 @@
   <button class="btn btn-outline" id="editProfileBtn" hidden>
     Edit my profile
   </button>
+
+  <!-- MEMBER PHOTO AND VIDEO UPLOAD -->
+  <section class="panel memory-form" id="memberMediaPanel">
+    <span class="section-tag">SHARE WITH CLASSMATES</span>
+    <h3>Upload a photo or video</h3>
+    <p class="muted">Your upload will be reviewed by an organiser before appearing on your profile.</p>
+
+    <form id="memberMediaForm">
+
+      <label>
+        Choose photo or video
+        <input
+          type="file"
+          id="memberMediaFile"
+          accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
+          required
+        >
+      </label>
+
+      <label>
+        Caption (optional)
+        <input
+          type="text"
+          id="memberMediaCaption"
+          maxlength="250"
+          placeholder="Add a short caption"
+        >
+      </label>
+
+      <button class="btn btn-primary" type="submit">
+        Upload for review ↗
+      </button>
+
+      <p id="memberMediaFeedback" class="form-feedback" role="status"></p>
+
+    </form>
+  </section>
 
   <div class="section-heading">
     <div>
@@ -258,6 +307,15 @@
   </div>
 
   <div id="directoryGrid" class="people-grid"></div>
+
+  <!-- SELECTED MEMBER PROFILE -->
+  <section class="panel" id="memberProfileView" hidden style="margin-top:24px">
+    <button class="text-button" id="closeMemberProfile">
+      ← Back to classmates
+    </button>
+
+    <div id="memberProfileContent"></div>
+  </section>
 
 </section>
 
