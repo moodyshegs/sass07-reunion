@@ -283,5 +283,7 @@ setInterval(() => {
     if (!video.paused && !video.ended) return;
   }
 
-  showSlide(slide + 1);
+    showSlide(slide + 1);
 }, 5000);
+
+})();
