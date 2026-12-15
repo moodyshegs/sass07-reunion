@@ -102,8 +102,14 @@
     $("memberGreeting").textContent =
       "Hello, " + p.full_name.split(" ")[0];
 
-    // Display the member's saved school arm.
+    // Load the member's saved school arm.
     $("profileArm").value = p.school_arm || "";
+
+    // Load the member's saved profile details.
+    $("profilePhone").value = p.phone || "";
+    $("profileCity").value = p.city || "";
+    $("profileOccupation").value = p.occupation || "";
+    $("profileBio").value = p.bio || "";
 
     const { data: isAdmin } = await client.rpc("is_reunion_admin");
 
@@ -147,7 +153,6 @@
       profile.school_arm = arm;
 
       const me = classmates.find(x => x.id === currentUser.id);
-
       if (me) me.school_arm = arm;
 
       renderDirectory();
@@ -155,6 +160,47 @@
 
     button.disabled = false;
     button.textContent = "Save school arm";
+  });
+
+  // Update the member's personal profile details.
+  $("profileForm").addEventListener("submit", async e => {
+    e.preventDefault();
+
+    const form = e.currentTarget;
+    const button = form.querySelector("button");
+
+    const updates = {
+      phone: $("profilePhone").value.trim(),
+      city: $("profileCity").value.trim(),
+      occupation: $("profileOccupation").value.trim(),
+      bio: $("profileBio").value.trim()
+    };
+
+    button.disabled = true;
+    button.textContent = "Saving…";
+
+    const { error } = await client
+      .from("alumni_profiles")
+      .update(updates)
+      .eq("id", currentUser.id);
+
+    if (error) {
+      $("profileFeedback").textContent =
+        "We couldn't save your profile. Please try again.";
+    } else {
+      Object.assign(profile, updates);
+
+      const me = classmates.find(x => x.id === currentUser.id);
+      if (me) Object.assign(me, updates);
+
+      $("profileFeedback").textContent =
+        "Your profile has been updated successfully.";
+
+      renderDirectory();
+    }
+
+    button.disabled = false;
+    button.textContent = "Save profile changes";
   });
 
   async function loadDirectory() {
@@ -177,7 +223,6 @@
     renderDirectory();
   }
 
-  // Search and filter classmates.
   function renderDirectory() {
     const q = $("directorySearch").value.toLowerCase().trim();
     const selectedArm = $("armFilter").value;
