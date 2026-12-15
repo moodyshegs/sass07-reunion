@@ -24,6 +24,16 @@ const $=id=>document.getElementById(id),status=$("authStatus");
 function message(t){status.textContent=t;status.classList.add("show")}
 function tab(which){const signup=which==="signup";$("signupForm").hidden=!signup;$("loginForm").hidden=signup;$("showSignup").classList.toggle("active",signup);$("showLogin").classList.toggle("active",!signup);status.classList.remove("show")}
 $("showSignup").onclick=()=>tab("signup");$("showLogin").onclick=()=>tab("login");
-$("signupForm").onsubmit=async e=>{e.preventDefault();if(!ready){message("The alumni account system is not connected yet. The website owner must add the Supabase project URL and anon key in config.js.");return}const f=Object.fromEntries(new FormData(e.currentTarget).entries());const {error}=await client.auth.signUp({email:f.email,password:f.password,options:{data:{full_name:f.full_name,phone:f.phone}}});if(error){message(error.message);return}message("Your account request has been submitted. Your membership is pending organiser approval. Please check your email if email confirmation is enabled.");};
+$("signupForm").onsubmit=async e=>{e.preventDefault();if(!ready){message("The alumni account system is not connected yet. The website owner must add the Supabase project URL and anon key in config.js.");return}const f=Object.fromEntries(new FormData(e.currentTarget).entries());const {error}=await client.auth.signUp({
+  email:f.email,
+  password:f.password,
+  options:{
+    data:{
+      full_name:f.full_name,
+      phone:f.phone,
+      school_arm:f.school_arm
+    }
+  }
+});if(error){message(error.message);return}message("Your account request has been submitted. Your membership is pending organiser approval. Please check your email if email confirmation is enabled.");};
 $("loginForm").onsubmit=async e=>{e.preventDefault();if(!ready){message("The alumni account system is not connected yet. Please try again after the organiser connects Supabase.");return}const f=Object.fromEntries(new FormData(e.currentTarget).entries());const {data,error}=await client.auth.signInWithPassword({email:f.email,password:f.password});if(error){message(error.message);return}const {data:profile,error:pe}=await client.from("alumni_profiles").select("approval_status,full_name").eq("id",data.user.id).maybeSingle();if(pe){message("Signed in, but we could not retrieve your membership status. Please contact an organiser.");return}if(profile?.approval_status==="approved"){location.href="dashboard.html";}else message("Your account is registered and awaiting organiser approval. You will have community access once approved.");};
 </script></body></html>
