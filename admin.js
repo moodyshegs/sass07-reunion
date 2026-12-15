@@ -737,5 +737,184 @@
     }
 
     container.innerHTML = rows.map(x => {
-      const { data } = client.storage
-    
+            const { data: publicUrl } = client.storage
+        .from("reunion-gallery")
+        .getPublicUrl(x.file_path);
+
+      const mediaUrl = publicUrl?.publicUrl || "";
+
+      const preview = x.media_type === "video"
+        ? `
+          <video controls playsinline preload="metadata"
+            style="width:100%;max-height:300px;background:#111;border-radius:12px;">
+            <source src="${esc(mediaUrl)}">
+          </video>
+        `
+        : `
+          <img src="${esc(mediaUrl)}"
+            alt="${esc(x.title)}"
+            loading="lazy"
+            style="width:100%;max-height:300px;object-fit:contain;background:#111;border-radius:12px;">
+        `;
+
+      return `
+        <article class="moderation-card" style="margin-bottom:20px;">
+          <div style="margin-bottom:12px;">
+            ${preview}
+          </div>
+
+          <h3>${esc(x.title)}</h3>
+          <p>${esc(x.caption || "")}</p>
+
+          <div style="margin:12px 0;">
+            <span class="status-pill ${esc(x.status)}">
+              ${esc(x.status)}
+            </span>
+            <span class="muted"> · ${esc(x.media_type)}</span>
+          </div>
+
+          <div class="action-row">
+            <button class="mini-btn"
+              data-gallery-status="${x.id}"
+              data-status="${x.status === "published" ? "hidden" : "published"}">
+              ${x.status === "published" ? "Hide" : "Publish"}
+            </button>
+
+            <button class="mini-btn reject"
+              data-gallery-delete="${x.id}">
+              Delete permanently
+            </button>
+          </div>
+        </article>
+      `;
+    }).join("");
+
+    container.querySelectorAll("[data-gallery-status]").forEach(button => {
+      button.onclick = () => updateGalleryStatus(
+        button.dataset.galleryStatus,
+        button.dataset.status
+      );
+    });
+
+    container.querySelectorAll("[data-gallery-delete]").forEach(button => {
+      button.onclick = () => deleteGalleryItem(
+        button.dataset.galleryDelete
+      );
+    });
+  }
+
+  $("galleryFilter").addEventListener("change", renderHomepageGallery);
+
+  async function updateGalleryStatus(id, status) {
+    const { error } = await client
+      .from("homepage_gallery")
+      .update({ status })
+      .eq("id", id);
+
+    if (error) {
+      console.error(error);
+      alert("Could not update gallery item.");
+      return;
+    }
+
+    await loadHomepageGallery();
+  }
+
+  async function deleteGalleryItem(id) {
+    const item = galleryItems.find(x => x.id === id);
+
+    if (!item) return;
+
+    if (!confirm("Permanently delete this gallery item? This cannot be undone.")) {
+      return;
+    }
+
+    const { error: deleteError } = await client
+      .from("homepage_gallery")
+      .delete()
+      .eq("id", id);
+
+    if (deleteError) {
+      console.error(deleteError);
+      alert("Could not delete this gallery item. Check database permissions.");
+      return;
+    }
+
+    const { error: storageError } = await client
+      .storage
+      .from("reunion-gallery")
+      .remove([item.file_path]);
+
+    if (storageError) {
+      console.error("Storage deletion error:", storageError);
+      alert("Gallery record deleted, but the stored file could not be removed.");
+    } else {
+      alert("Gallery item deleted successfully.");
+    }
+
+    await loadHomepageGallery();
+  }
+
+  // ANNOUNCEMENT PUBLISHING
+
+  $("announcementForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const form = event.currentTarget;
+    const feedback = $("announcementFeedback");
+    const button = form.querySelector('button[type="submit"]');
+
+    const formData = new FormData(form);
+
+    const title = String(formData.get("title") || "").trim();
+    const body = String(formData.get("body") || "").trim();
+    const category = String(formData.get("category") || "General");
+
+    if (!title || !body) {
+      feedback.textContent = "Please complete the title and details.";
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Publishing...";
+
+    try {
+      const { data: { session } } = await client.auth.getSession();
+
+      if (!session) {
+        feedback.textContent = "Your session has expired. Please sign in again.";
+        return;
+      }
+
+      const { error } = await client
+        .from("announcements")
+        .insert({
+          title,
+          body,
+          category,
+          created_by: session.user.id
+        });
+
+      if (error) {
+        console.error(error);
+        feedback.textContent = "Could not publish announcement. Please check database permissions.";
+        return;
+      }
+
+      form.reset();
+      feedback.textContent = "Announcement published successfully.";
+
+    } finally {
+      button.disabled = false;
+      button.textContent = "Publish announcement ↗";
+    }
+  });
+
+  // START ORGANISER DASHBOARD
+
+  init().catch(error => {
+    console.error("Organiser dashboard error:", error);
+    state("Something went wrong while loading the organiser dashboard. Please refresh and try again.");
+  });
+
+})();
