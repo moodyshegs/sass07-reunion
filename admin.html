@@ -1,12 +1,213 @@
+
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#111318"><title>SASS 07 | Organiser Dashboard</title><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="portal-app.css"></head>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111318">
+<title>SASS 07 | Organiser Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="portal-app.css">
+</head>
+
 <body class="app-body">
-<header class="app-topbar"><a class="brand" href="index.html"><span class="brand-mark">S</span><span><b>SASS 07 SET</b><small>ORGANISER CONSOLE</small></span></a><div class="top-actions"><span id="adminGreeting">Organiser area</span><button class="btn btn-outline btn-small" id="signOutBtn">Sign out</button></div></header>
-<div class="app-shell"><aside class="app-sidebar"><div class="sidebar-label">MANAGEMENT</div><button class="side-link active" data-view="overview">▦ <span>Overview</span></button><button class="side-link" data-view="members">◎ <span>Membership requests</span></button><button class="side-link" data-view="posts">▤ <span>Memories moderation</span></button><button class="side-link" data-view="publish">＋ <span>Publish announcement</span></button><div class="sidebar-bottom"><a href="dashboard.html">← Member community</a><a href="index.html">Reunion homepage</a></div></aside>
-<main class="app-main"><div id="adminAccessState" class="state-card">Verifying organiser access…</div><div id="adminApp" hidden>
-<section class="app-view active" id="view-overview"><div class="page-intro"><span class="section-tag">SASS 07 ORGANISERS</span><h1>Community<br><em>control centre.</em></h1><p>Review membership, keep the community safe and share important updates.</p></div><div class="stat-grid"><article class="stat-card"><span>Pending requests</span><b id="pendingCount">—</b><small>Need your review</small></article><article class="stat-card"><span>Approved members</span><b id="approvedCount">—</b><small>Community access</small></article><article class="stat-card"><span>Pending memories</span><b id="pendingMemoryCount">—</b><small>Awaiting moderation</small></article></div><section class="panel"><div class="panel-head"><div><span class="section-tag">QUICK ACTION</span><h3>Membership requests</h3></div><button class="text-button" data-go="members">Review requests ↗</button></div><div id="recentRequests" class="table-wrap"></div></section></section>
-<section class="app-view" id="view-members"><div class="page-intro"><span class="section-tag">MEMBERSHIP</span><h1>Review requests.</h1><p>Approve genuine SASS 07 classmates or reject requests that cannot be verified.</p></div><div class="toolbar"><input id="memberSearch" type="search" placeholder="Search names, email or phone…"><select id="memberFilter"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="all">All statuses</option></select></div><div id="membersTable" class="table-wrap"></div></section>
-<section class="app-view" id="view-posts"><div class="page-intro"><span class="section-tag">COMMUNITY CONTENT</span><h1>Memory review.</h1><p>Review stories submitted by members before they appear in the community feed.</p></div><div class="toolbar"><select id="memoryFilter"><option value="pending">Pending review</option><option value="approved">Published</option><option value="rejected">Rejected</option><option value="all">All statuses</option></select></div><div id="moderationList" class="moderation-list"></div></section>
-<section class="app-view" id="view-publish"><div class="page-intro"><span class="section-tag">KEEP EVERYONE INFORMED</span><h1>Publish an update.</h1><p>Share reunion news, reminders and important information with approved alumni.</p></div><form id="announcementForm" class="panel memory-form"><label>Announcement title<input name="title" required maxlength="140" placeholder="Important reunion update"></label><label>Announcement details<textarea name="body" required maxlength="5000" rows="6" placeholder="Write your announcement…"></textarea></label><label>Category<select name="category"><option>General</option><option>Reunion</option><option>Event update</option><option>Community</option></select></label><button class="btn btn-primary" type="submit">Publish announcement ↗</button><p id="announcementFeedback" class="form-feedback" role="status"></p></form></section>
-</div></main></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="admin.js"></script></body></html>
+
+<header class="app-topbar">
+  <a class="brand" href="index.html">
+    <span class="brand-mark">S</span>
+    <span>
+      <b>SASS 07 SET</b>
+      <small>ORGANISER CONSOLE</small>
+    </span>
+  </a>
+  <div class="top-actions">
+    <span id="adminGreeting">Organiser area</span>
+    <button class="btn btn-outline btn-small" id="signOutBtn">Sign out</button>
+  </div>
+</header>
+
+<div class="app-shell">
+
+<aside class="app-sidebar">
+  <div class="sidebar-label">MANAGEMENT</div>
+
+  <button class="side-link active" data-view="overview">▦ <span>Overview</span></button>
+  <button class="side-link" data-view="members">◎ <span>Membership requests</span></button>
+  <button class="side-link" data-view="posts">▤ <span>Memories moderation</span></button>
+  <button class="side-link" data-view="media">▣ <span>Member media review</span></button>
+  <button class="side-link" data-view="publish">＋ <span>Publish announcement</span></button>
+
+  <div class="sidebar-bottom">
+    <a href="dashboard.html">← Member community</a>
+    <a href="index.html">Reunion homepage</a>
+  </div>
+</aside>
+
+<main class="app-main">
+
+<div id="adminAccessState" class="state-card">
+  Verifying organiser access…
+</div>
+
+<div id="adminApp" hidden>
+
+<!-- OVERVIEW -->
+<section class="app-view active" id="view-overview">
+
+  <div class="page-intro">
+    <span class="section-tag">SASS 07 ORGANISERS</span>
+    <h1>Community<br><em>control centre.</em></h1>
+    <p>Review membership, keep the community safe and share important updates.</p>
+  </div>
+
+  <div class="stat-grid">
+    <article class="stat-card">
+      <span>Pending requests</span>
+      <b id="pendingCount">—</b>
+      <small>Need your review</small>
+    </article>
+
+    <article class="stat-card">
+      <span>Approved members</span>
+      <b id="approvedCount">—</b>
+      <small>Community access</small>
+    </article>
+
+    <article class="stat-card">
+      <span>Pending memories</span>
+      <b id="pendingMemoryCount">—</b>
+      <small>Awaiting moderation</small>
+    </article>
+  </div>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <span class="section-tag">QUICK ACTION</span>
+        <h3>Membership requests</h3>
+      </div>
+      <button class="text-button" data-go="members">Review requests ↗</button>
+    </div>
+    <div id="recentRequests" class="table-wrap"></div>
+  </section>
+
+</section>
+
+<!-- MEMBERSHIP -->
+<section class="app-view" id="view-members">
+
+  <div class="page-intro">
+    <span class="section-tag">MEMBERSHIP</span>
+    <h1>Review requests.</h1>
+    <p>Approve genuine SASS 07 classmates or reject requests that cannot be verified.</p>
+  </div>
+
+  <div class="toolbar">
+    <input id="memberSearch" type="search" placeholder="Search names, email or phone…">
+    <select id="memberFilter">
+      <option value="pending">Pending</option>
+      <option value="approved">Approved</option>
+      <option value="rejected">Rejected</option>
+      <option value="all">All statuses</option>
+    </select>
+  </div>
+
+  <div id="membersTable" class="table-wrap"></div>
+
+</section>
+
+<!-- MEMORY MODERATION -->
+<section class="app-view" id="view-posts">
+
+  <div class="page-intro">
+    <span class="section-tag">COMMUNITY CONTENT</span>
+    <h1>Memory review.</h1>
+    <p>Review stories submitted by members before they appear in the community feed.</p>
+  </div>
+
+  <div class="toolbar">
+    <select id="memoryFilter">
+      <option value="pending">Pending review</option>
+      <option value="approved">Published</option>
+      <option value="rejected">Rejected</option>
+      <option value="all">All statuses</option>
+    </select>
+  </div>
+
+  <div id="moderationList" class="moderation-list"></div>
+
+</section>
+
+<!-- MEMBER MEDIA REVIEW -->
+<section class="app-view" id="view-media">
+
+  <div class="page-intro">
+    <span class="section-tag">MEMBER CONTRIBUTIONS</span>
+    <h1>Media review.</h1>
+    <p>Review pictures and videos submitted by alumni before they appear on member profiles.</p>
+  </div>
+
+  <div class="toolbar">
+    <select id="mediaFilter">
+      <option value="pending">Pending review</option>
+      <option value="approved">Approved</option>
+      <option value="rejected">Rejected</option>
+      <option value="all">All submissions</option>
+    </select>
+  </div>
+
+  <div id="memberMediaList" class="moderation-list">
+    <div class="empty-state">Loading member submissions…</div>
+  </div>
+
+</section>
+
+<!-- ANNOUNCEMENTS -->
+<section class="app-view" id="view-publish">
+
+  <div class="page-intro">
+    <span class="section-tag">KEEP EVERYONE INFORMED</span>
+    <h1>Publish an update.</h1>
+    <p>Share reunion news, reminders and important information with approved alumni.</p>
+  </div>
+
+  <form id="announcementForm" class="panel memory-form">
+
+    <label>
+      Announcement title
+      <input name="title" required maxlength="140" placeholder="Important reunion update">
+    </label>
+
+    <label>
+      Announcement details
+      <textarea name="body" required maxlength="5000" rows="6" placeholder="Write your announcement…"></textarea>
+    </label>
+
+    <label>
+      Category
+      <select name="category">
+        <option>General</option>
+        <option>Reunion</option>
+        <option>Event update</option>
+        <option>Community</option>
+      </select>
+    </label>
+
+    <button class="btn btn-primary" type="submit">Publish announcement ↗</button>
+    <p id="announcementFeedback" class="form-feedback" role="status"></p>
+
+  </form>
+
+</section>
+
+</div>
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="admin.js"></script>
+
+</body>
+</html>
