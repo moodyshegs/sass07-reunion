@@ -264,18 +264,24 @@
     });
   }
 
-  // START WEBSITE
+// START WEBSITE
 
-  countdown();
-  setInterval(countdown, 1000);
+countdown();
+setInterval(countdown, 1000);
 
-  renderAttendees();
-  loadHomepageGallery();
+renderAttendees();
+loadHomepageGallery();
 
-  if (!connected) {
-    console.info(
-      "SASS 07 is running in local demo mode. Configure Supabase for shared online registrations."
-    );
+// AUTOMATIC GALLERY SLIDING
+setInterval(() => {
+  if (!gallerySlides.length) return;
+
+  const track = $("carouselTrack");
+  if (track.querySelector("video")) {
+    const video = track.querySelector("video");
+
+    if (!video.paused && !video.ended) return;
   }
 
-})();
+  showSlide(slide + 1);
+}, 5000);
