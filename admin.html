@@ -36,6 +36,7 @@
   <button class="side-link" data-view="members">◎ <span>Membership requests</span></button>
   <button class="side-link" data-view="posts">▤ <span>Memories moderation</span></button>
   <button class="side-link" data-view="media">▣ <span>Member media review</span></button>
+  <button class="side-link" data-view="gallery">▧ <span>Homepage gallery</span></button>
   <button class="side-link" data-view="publish">＋ <span>Publish announcement</span></button>
 
   <div class="sidebar-bottom">
@@ -160,6 +161,82 @@
   <div id="memberMediaList" class="moderation-list">
     <div class="empty-state">Loading member submissions…</div>
   </div>
+
+</section>
+
+<!-- HOMEPAGE GALLERY -->
+<section class="app-view" id="view-gallery">
+
+  <div class="page-intro">
+    <span class="section-tag">REUNION MEMORIES</span>
+    <h1>Homepage gallery.</h1>
+    <p>Upload pictures and videos that you want everyone visiting the reunion website to see.</p>
+  </div>
+
+  <form id="galleryUploadForm" class="panel memory-form">
+
+    <h3>Upload new gallery item</h3>
+
+    <label>
+      Choose picture or video
+      <input
+        type="file"
+        id="galleryFile"
+        accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime"
+        required
+      >
+      <small>Maximum file size: 50 MB.</small>
+    </label>
+
+    <label>
+      Title
+      <input
+        type="text"
+        id="galleryTitle"
+        maxlength="140"
+        placeholder="Give this memory a title"
+        required
+      >
+    </label>
+
+    <label>
+      Caption (optional)
+      <textarea
+        id="galleryCaption"
+        maxlength="1000"
+        rows="4"
+        placeholder="Add a short description..."
+      ></textarea>
+    </label>
+
+    <button class="btn btn-primary" type="submit">
+      Upload to homepage gallery ↗
+    </button>
+
+    <p id="galleryFeedback" class="form-feedback" role="status"></p>
+
+  </form>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <span class="section-tag">GALLERY MANAGEMENT</span>
+        <h3>Uploaded gallery items</h3>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <select id="galleryFilter">
+        <option value="published">Published</option>
+        <option value="hidden">Hidden</option>
+        <option value="all">All items</option>
+      </select>
+    </div>
+
+    <div id="homepageGalleryList" class="moderation-list">
+      <div class="empty-state">Gallery items will appear here.</div>
+    </div>
+  </section>
 
 </section>
 
