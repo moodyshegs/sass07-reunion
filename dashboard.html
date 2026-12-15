@@ -82,7 +82,7 @@
     </div>
   </div>
 
-  <!-- SCHOOL ARM PROFILE UPDATE -->
+  <!-- SCHOOL ARM -->
   <section class="panel memory-form">
     <span class="section-tag">YOUR PROFILE</span>
     <h3>Update your school arm</h3>
@@ -102,8 +102,69 @@
       </label>
 
       <button class="btn btn-primary" type="submit">Save school arm</button>
-
       <p id="armFeedback" class="form-feedback" role="status"></p>
+    </form>
+  </section>
+
+  <!-- PERSONAL PROFILE EDITING -->
+  <section class="panel memory-form">
+    <span class="section-tag">PERSONAL INFORMATION</span>
+    <h3>Edit your profile</h3>
+    <p class="muted">Keep your contact and personal information up to date so classmates can reconnect with you.</p>
+
+    <form id="profileForm">
+
+      <label>
+        Phone / WhatsApp
+        <input
+          type="tel"
+          name="phone"
+          id="profilePhone"
+          maxlength="30"
+          placeholder="+234..."
+          required
+        >
+      </label>
+
+      <label>
+        City / Town
+        <input
+          type="text"
+          name="city"
+          id="profileCity"
+          maxlength="100"
+          placeholder="e.g. Lagos"
+        >
+      </label>
+
+      <label>
+        Occupation
+        <input
+          type="text"
+          name="occupation"
+          id="profileOccupation"
+          maxlength="100"
+          placeholder="e.g. Teacher, Business Owner, Engineer"
+        >
+      </label>
+
+      <label>
+        About Me
+        <textarea
+          name="bio"
+          id="profileBio"
+          maxlength="500"
+          rows="4"
+          placeholder="Tell your classmates a little about yourself..."
+        ></textarea>
+      </label>
+
+      <button class="btn btn-primary" type="submit">
+        Save profile changes
+      </button>
+
+      <p id="profileFeedback" class="form-feedback" role="status"></p>
+
     </form>
   </section>
 
@@ -161,7 +222,6 @@
   </div>
 </section>
 
-
 <!-- CLASSMATES DIRECTORY -->
 <section class="app-view" id="view-directory">
 
@@ -172,7 +232,6 @@
   </div>
 
   <div class="toolbar">
-
     <input
       id="directorySearch"
       type="search"
@@ -189,13 +248,11 @@
     </select>
 
     <span id="directoryCount" class="muted"></span>
-
   </div>
 
   <div id="directoryGrid" class="people-grid"></div>
 
 </section>
-
 
 <!-- ANNOUNCEMENTS -->
 <section class="app-view" id="view-announcements">
@@ -209,7 +266,6 @@
   <div id="announcementFeed" class="feed-list"></div>
 
 </section>
-
 
 <!-- MEMORIES -->
 <section class="app-view" id="view-memories">
